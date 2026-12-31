@@ -69,9 +69,8 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
-      position: sticky;
-      top: 10px;
-      z-index: 20;
+      position: relative;
+      top: 0;
     }
     .mobile-current-view {
       font-family: "Cormorant Garamond", serif;
@@ -103,6 +102,20 @@
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 16px;
+    }
+    .admin-banner {
+      background: #F6E6E8;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
     }
     .collapse-header {
       display: flex;
@@ -323,6 +336,18 @@
         <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Abrir menu">☰ Menu</button>
       </div>
 
+      <section id="adminGateCard" class="card hidden" style="max-width:480px; margin:40px auto;">
+        <h1>Moderação — Booktalk</h1>
+        <p class="status" style="margin-top:0;">Digite a senha de administrador para liberar a moderação de posts e comentários.</p>
+        <label for="adminPasswordInput">Senha de administrador</label>
+        <input id="adminPasswordInput" type="password" placeholder="••••••••" />
+        <div class="row">
+          <button id="adminEnterBtn" class="primary" type="button">Entrar no modo #admin</button>
+          <button id="adminExitHashBtn" class="secondary" type="button">Voltar ao site</button>
+        </div>
+        <div id="adminGateStatus" class="status"></div>
+      </section>
+
       <section id="authCard" class="card" style="max-width:520px; margin:40px auto;">
         <h1>The Reading Room</h1>
         <p class="status" style="margin-top:0;">Entre na sua estante privada ou crie uma conta com apelido único.</p>
@@ -354,6 +379,11 @@
       </section>
 
       <section id="appViews" class="hidden">
+        <div id="adminActiveBanner" class="admin-banner hidden">
+          <span><strong>Modo #admin ativo:</strong> moderação do Booktalk liberada.</span>
+          <button id="adminLogoutBtn" class="secondary" type="button">Sair do #admin</button>
+        </div>
+
         <div id="view-home">
           <div class="home-hero">
             <div class="card" style="margin:0;">
@@ -670,6 +700,9 @@
       appId: "1:34814846772:web:a729b7c9fb081a7a112761"
     };
 
+    // Troque esta senha antes de publicar na Netlify (lembrete: em HTML puro ela fica visível no código-fonte)
+    const ADMIN_PASSCODE = "readingroom-adm";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -677,6 +710,7 @@
     let currentUser = null;
     let currentNickname = "Leitor";
     let pendingRegisterNickname = "";
+    let isAdminUnlocked = false;
     let unsubBooks = null, unsubSessions = null, unsubScrap = null, unsubBooktalk = null;
     const unsubCommentsByPost = new Map();
     const commentsByPost = new Map();
@@ -701,6 +735,11 @@
     const mobileTopbar = document.getElementById("mobileTopbar");
     const mobileCurrentView = document.getElementById("mobileCurrentView");
     const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+    const adminGateCard = document.getElementById("adminGateCard");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const adminGateStatus = document.getElementById("adminGateStatus");
+    const adminActiveBanner = document.getElementById("adminActiveBanner");
 
     const authCard = document.getElementById("authCard");
     const appViews = document.getElementById("appViews");
@@ -771,6 +810,56 @@
 
     const VIEWS = ["home", "library", "planner", "scrapbook", "explore", "booktalk"];
     sessionDateInput.value = new Date().toISOString().slice(0, 10);
+
+    function syncAdminUi() {
+      const wantsAdmin = window.location.hash.toLowerCase() === "#admin";
+      adminActiveBanner.classList.toggle("hidden", !isAdminUnlocked);
+      if (wantsAdmin && !isAdminUnlocked) {
+        adminGateCard.classList.remove("hidden");
+        authCard.classList.add("hidden");
+        appViews.classList.add("hidden");
+        mobileTopbar.classList.add("hidden");
+        return;
+      }
+      adminGateCard.classList.add("hidden");
+      if (currentUser) {
+        authCard.classList.add("hidden");
+        appViews.classList.remove("hidden");
+        mobileTopbar.classList.remove("hidden");
+      } else {
+        authCard.classList.remove("hidden");
+        appViews.classList.add("hidden");
+        mobileTopbar.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("adminEnterBtn").addEventListener("click", () => {
+      const typed = adminPasswordInput.value;
+      if (typed && typed === ADMIN_PASSCODE) {
+        isAdminUnlocked = true;
+        adminGateStatus.textContent = "";
+        adminPasswordInput.value = "";
+        syncAdminUi();
+        goToView("booktalk");
+        renderBooktalk();
+      } else {
+        adminGateStatus.textContent = "Senha de administrador incorreta.";
+      }
+    });
+
+    document.getElementById("adminExitHashBtn").addEventListener("click", () => {
+      window.location.hash = "";
+      syncAdminUi();
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      isAdminUnlocked = false;
+      window.location.hash = "";
+      syncAdminUi();
+      renderBooktalk();
+    });
+
+    window.addEventListener("hashchange", syncAdminUi);
 
     function openDrawer() {
       sidebarDrawer.classList.add("open");
@@ -877,7 +966,7 @@
         nickStatus.textContent = "Digite um apelido antes de salvar.";
         return;
       }
-      nickStatus.textContent = "Verificando disponibilidade...";
+      nickStatus.textContent = "A verificar disponibilidade...";
       try {
         const res = await claimUniqueNickname(currentUser.uid, newNick, currentNickname);
         if (!res.ok) {
@@ -1214,6 +1303,9 @@
               list.sort((a, b) => (a.criadoEm?.seconds || 0) - (b.criadoEm?.seconds || 0));
               commentsByPost.set(post.id, list);
               renderBooktalk();
+            },
+            () => {
+              commentsByPost.set(post.id, []);
             }
           );
           unsubCommentsByPost.set(post.id, unsub);
@@ -1228,7 +1320,7 @@
       if (!filtered.length) { btFeed.innerHTML = `<p class="status">Nenhum post neste filtro ainda.</p>`; return; }
       const sorted = [...filtered].sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
       btFeed.innerHTML = sorted.map((post) => {
-        const isOwner = Boolean(currentUser && post.authorUid === currentUser.uid);
+        const canDeletePost = Boolean(currentUser && (post.authorUid === currentUser.uid || isAdminUnlocked));
         const authorLabel = post.authorNickname || "Leitor";
         const stars = "★".repeat(Number(post.rating || 5)) + "☆".repeat(Math.max(0, 5 - Number(post.rating || 5)));
         const bodyHtml = post.hasSpoiler
@@ -1251,12 +1343,12 @@
 
         const comments = commentsByPost.get(post.id) || [];
         const commentsHtml = comments.map((c) => {
-          const canDel = Boolean(currentUser && c.authorUid === currentUser.uid);
+          const canDelComment = Boolean(currentUser && (c.authorUid === currentUser.uid || isAdminUnlocked));
           return `
             <div class="comment-item">
               <div class="row" style="margin-top:0; justify-content:space-between;">
                 <strong>${escapeHtml(c.authorNickname || "Leitor")}</strong>
-                ${canDel ? `<button class="danger" type="button" style="padding:3px 8px; font-size:0.75rem;" data-del-comment="${post.id}::${c.id}">Apagar</button>` : ""}
+                ${canDelComment ? `<button class="danger" type="button" style="padding:3px 8px; font-size:0.75rem;" data-del-comment="${post.id}::${c.id}">Apagar</button>` : ""}
               </div>
               <div style="margin-top:4px; white-space:pre-line;">${escapeHtml(c.text || "")}</div>
             </div>
@@ -1272,16 +1364,16 @@
                 <span class="badge" style="color:var(--accent);">${stars}</span>
                 ${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}
               </div>
-              ${isOwner ? `<button class="danger" type="button" data-bt-del="${post.id}">Excluir</button>` : ""}
+              ${canDeletePost ? `<button class="danger" type="button" data-bt-del="${post.id}">Excluir</button>` : ""}
             </div>
             <h3>${escapeHtml(post.title || "Sem título")}</h3>
             ${bodyHtml}
             <div class="comments-box">
-              <div class="status" style="margin:0;"><strong>Respostas (${comments.length})</strong></div>
-              ${commentsHtml || `<div class="status" style="margin:0;">Seja o primeiro a responder.</div>`}
+              <div class="status" style="margin:0;"><strong>Comentários (${comments.length})</strong></div>
+              ${commentsHtml || `<div class="status" style="margin:0;">Seja o primeiro a comentar.</div>`}
               <form class="inline-field" data-comment-form="${post.id}" style="margin-top:4px;">
-                <input type="text" maxlength="400" placeholder="Escrever resposta curta..." required />
-                <button class="secondary" type="submit">Responder</button>
+                <input type="text" maxlength="400" placeholder="Escrever um comentário..." required />
+                <button class="secondary" type="submit">Comentar</button>
               </form>
             </div>
           </article>
@@ -1305,7 +1397,12 @@
       btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           if (!currentUser || !window.confirm("Excluir este post?")) return;
-          await deleteDoc(doc(db, "booktalk_posts", btn.dataset.btDel));
+          try {
+            await deleteDoc(doc(db, "booktalk_posts", btn.dataset.btDel));
+            btStatus.textContent = "Post removido.";
+          } catch (err) {
+            btStatus.textContent = `Sem permissão para excluir post: ${err.code || err.message}`;
+          }
         });
       });
       btFeed.querySelectorAll("[data-comment-form]").forEach((form) => {
@@ -1316,13 +1413,18 @@
           const input = form.querySelector("input");
           const text = (input?.value || "").trim();
           if (!text) return;
-          await addDoc(collection(db, "booktalk_posts", postId, "comentarios"), {
-            authorUid: currentUser.uid,
-            authorNickname: currentNickname || "Leitor",
-            text,
-            criadoEm: serverTimestamp()
-          });
-          input.value = "";
+          try {
+            await addDoc(collection(db, "booktalk_posts", postId, "comentarios"), {
+              authorUid: currentUser.uid,
+              authorNickname: currentNickname || "Leitor",
+              text,
+              criadoEm: serverTimestamp()
+            });
+            input.value = "";
+            btStatus.textContent = "Comentário publicado.";
+          } catch (err) {
+            btStatus.textContent = `Erro ao comentar (verifique as Regras do Firestore): ${err.code || err.message}`;
+          }
         });
       });
       btFeed.querySelectorAll("[data-del-comment]").forEach((btn) => {
@@ -1330,7 +1432,12 @@
           if (!currentUser) return;
           const [postId, commentId] = btn.dataset.delComment.split("::");
           if (!postId || !commentId) return;
-          await deleteDoc(doc(db, "booktalk_posts", postId, "comentarios", commentId));
+          try {
+            await deleteDoc(doc(db, "booktalk_posts", postId, "comentarios", commentId));
+            btStatus.textContent = "Comentário apagado.";
+          } catch (err) {
+            btStatus.textContent = `Sem permissão para apagar comentário: ${err.code || err.message}`;
+          }
         });
       });
     }
@@ -1554,18 +1661,14 @@
 
       allBooks = []; allSessions = []; allScrap = []; allPosts = []; currentUser = user;
       if (!user) {
-        authCard.classList.remove("hidden");
-        appViews.classList.add("hidden");
-        mobileTopbar.classList.add("hidden");
         logoutBtn.classList.add("hidden");
         nickModal.classList.add("hidden");
         closeDrawer();
+        syncAdminUi();
         return;
       }
-      authCard.classList.add("hidden");
-      appViews.classList.remove("hidden");
-      mobileTopbar.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
+      syncAdminUi();
 
       const userRef = doc(db, "usuarios", user.uid, "perfil", "principal");
       const snap = await getDoc(userRef);
@@ -1618,6 +1721,8 @@
         (err) => { btStatus.textContent = `Erro ao carregar Booktalk: ${err.code || err.message}`; }
       );
     });
+
+    syncAdminUi();
   </script>
 </body>
 </html>
