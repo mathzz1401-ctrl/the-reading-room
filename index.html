@@ -251,13 +251,23 @@
               <p id="userBadge" class="status"></p>
               <p id="docCheck" class="status">Verificando perfil no Firestore...</p>
 
-              <label for="profileNickInput">Meu apelido no Booktalk</label>
-              <div class="inline-field">
-                <input id="profileNickInput" type="text" maxlength="30" placeholder="Seu apelido" />
-                <button id="profileRandomNickBtn" class="secondary" type="button" title="Gerar apelido aleatório">🎲</button>
-                <button id="saveNickBtn" class="primary" type="button">Salvar</button>
+              <div class="row" style="margin-top:10px; align-items:center;">
+                <span class="badge" id="currentNickBadge">Apelido: Leitor</span>
+                <button id="openNickModalBtn" class="secondary" type="button">Alterar apelido</button>
               </div>
               <div id="nickStatus" class="status"></div>
+
+              <div id="nickModal" class="card hidden" style="background:#fff; margin-top:12px;">
+                <h3 style="margin-top:0;">Trocar apelido</h3>
+                <div class="inline-field">
+                  <input id="profileNickInput" type="text" maxlength="30" placeholder="Seu apelido" />
+                  <button id="profileRandomNickBtn" class="secondary" type="button" title="Gerar apelido aleatório">🎲</button>
+                </div>
+                <div class="row">
+                  <button id="saveNickBtn" class="primary" type="button">Salvar</button>
+                  <button id="cancelNickBtn" class="secondary" type="button">Cancelar</button>
+                </div>
+              </div>
 
               <div class="row" style="margin-top:12px;">
                 <input id="weatherCityInput" value="Divinópolis" aria-label="Cidade para clima" style="max-width:240px;" />
@@ -555,6 +565,8 @@
     const emailInput = document.getElementById("emailInput");
     const passwordInput = document.getElementById("passwordInput");
     const nicknameInput = document.getElementById("nicknameInput");
+    const nickModal = document.getElementById("nickModal");
+    const currentNickBadge = document.getElementById("currentNickBadge");
     const profileNickInput = document.getElementById("profileNickInput");
     const nickStatus = document.getElementById("nickStatus");
     const userBadge = document.getElementById("userBadge");
@@ -619,6 +631,16 @@
       profileNickInput.value = generateRandomNickname();
     });
 
+    document.getElementById("openNickModalBtn").addEventListener("click", () => {
+      profileNickInput.value = currentNickname;
+      nickModal.classList.remove("hidden");
+      profileNickInput.focus();
+    });
+
+    document.getElementById("cancelNickBtn").addEventListener("click", () => {
+      nickModal.classList.add("hidden");
+    });
+
     document.getElementById("saveNickBtn").addEventListener("click", async () => {
       if (!currentUser) return;
       const newNick = profileNickInput.value.trim();
@@ -634,7 +656,9 @@
           { merge: true }
         );
         currentNickname = newNick;
+        currentNickBadge.textContent = `Apelido: ${currentNickname}`;
         userBadge.textContent = `Sessão ativa: ${currentNickname}`;
+        nickModal.classList.add("hidden");
         nickStatus.textContent = "Apelido atualizado! Novos posts no Booktalk já saem com ele.";
       } catch (err) {
         nickStatus.textContent = `Erro ao salvar apelido: ${err.code || err.message}`;
@@ -1139,6 +1163,7 @@
         authCard.classList.remove("hidden");
         appViews.classList.add("hidden");
         logoutBtn.classList.add("hidden");
+        nickModal.classList.add("hidden");
         return;
       }
       authCard.classList.add("hidden");
@@ -1167,6 +1192,7 @@
       }
       pendingRegisterNickname = "";
       profileNickInput.value = currentNickname;
+      currentNickBadge.textContent = `Apelido: ${currentNickname}`;
       userBadge.textContent = `Sessão ativa: ${currentNickname}`;
       docCheck.textContent = "Conexão ao Firestore confirmada.";
 
