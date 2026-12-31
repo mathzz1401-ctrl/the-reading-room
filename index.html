@@ -58,14 +58,8 @@
       background: #fff;
       border-color: var(--border);
     }
-    .nav-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    main {
-      padding: 32px;
-      max-width: 1080px;
-    }
+    .nav-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    main { padding: 32px; max-width: 1080px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -95,6 +89,23 @@
       border-radius: 8px;
       background: rgba(255,255,255,0.12);
     }
+    .planner-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .streak-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -115,13 +126,8 @@
       color: var(--accent);
       font-weight: 600;
     }
-    .cal-day.today {
-      outline: 2px solid var(--accent-2);
-    }
-    h1, h2, h3 {
-      font-family: "Cormorant Garamond", serif;
-      margin: 0 0 10px;
-    }
+    .cal-day.today { outline: 2px solid var(--accent-2); }
+    h1, h2, h3 { font-family: "Cormorant Garamond", serif; margin: 0 0 10px; }
     label { display: block; font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
     input, select, textarea {
       width: 100%;
@@ -139,59 +145,33 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     button.primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 8px; cursor: pointer;
     }
     button.secondary {
-      background: transparent;
-      color: var(--accent-2);
-      border: 1px solid var(--accent-2);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
+      background: transparent; color: var(--accent-2); border: 1px solid var(--accent-2);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
     }
     button.danger {
-      background: transparent;
-      color: #8b1e24;
-      border: 1px solid #8b1e24;
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
+      background: transparent; color: #8b1e24; border: 1px solid #8b1e24;
+      padding: 8px 12px; border-radius: 8px; cursor: pointer;
     }
     .status { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
     .hidden { display: none; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 18px; }
     .chip {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.85rem;
+      background: #fff; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
     }
     .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
     .book-card, .session-item, .post-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
     }
     .scrap-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 2px 8px rgba(44, 34, 30, 0.04);
     }
     .scrap-card img { width: 100%; height: 170px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
@@ -221,7 +201,7 @@
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
       aside { border-right: none; border-bottom: 1px solid var(--border); }
-      .home-hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .home-hero, .planner-top, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -309,26 +289,6 @@
               </div>
             </div>
           </div>
-
-          <div class="card">
-            <div class="row" style="margin-top:0; justify-content:space-between;">
-              <h2 id="calendarTitle" style="margin:0;">Calendário de leitura</h2>
-              <div class="row" style="margin:0;">
-                <button id="prevMonthBtn" class="secondary" type="button">← Mês anterior</button>
-                <button id="nextMonthBtn" class="secondary" type="button">Próximo mês →</button>
-              </div>
-            </div>
-            <div class="calendar-grid" style="margin-top:14px;">
-              <div class="status" style="text-align:center; margin:0;">Dom</div>
-              <div class="status" style="text-align:center; margin:0;">Seg</div>
-              <div class="status" style="text-align:center; margin:0;">Ter</div>
-              <div class="status" style="text-align:center; margin:0;">Qua</div>
-              <div class="status" style="text-align:center; margin:0;">Qui</div>
-              <div class="status" style="text-align:center; margin:0;">Sex</div>
-              <div class="status" style="text-align:center; margin:0;">Sáb</div>
-            </div>
-            <div id="calendarGrid" class="calendar-grid"></div>
-          </div>
         </div>
 
         <div id="view-library" class="hidden">
@@ -386,22 +346,52 @@
         </div>
 
         <div id="view-planner" class="hidden">
-          <div class="card">
-            <h2>Cronômetro de leitura</h2>
-            <div class="grid-2">
-              <div><label for="timerBookSelect">Livro da sessão</label><select id="timerBookSelect"></select></div>
-              <div><label for="goalMinutesInput">Meta da sessão (minutos)</label><input id="goalMinutesInput" type="number" min="1" value="20" /></div>
+          <div class="planner-top">
+            <div class="card" style="margin:0;">
+              <div class="row" style="margin-top:0; justify-content:space-between;">
+                <h2 id="calendarTitle" style="margin:0;">Calendário de leitura</h2>
+                <div class="row" style="margin:0;">
+                  <button id="prevMonthBtn" class="secondary" type="button">←</button>
+                  <button id="nextMonthBtn" class="secondary" type="button">→</button>
+                </div>
+              </div>
+              <div class="calendar-grid" style="margin-top:12px;">
+                <div class="status" style="text-align:center; margin:0;">Dom</div>
+                <div class="status" style="text-align:center; margin:0;">Seg</div>
+                <div class="status" style="text-align:center; margin:0;">Ter</div>
+                <div class="status" style="text-align:center; margin:0;">Qua</div>
+                <div class="status" style="text-align:center; margin:0;">Qui</div>
+                <div class="status" style="text-align:center; margin:0;">Sex</div>
+                <div class="status" style="text-align:center; margin:0;">Sáb</div>
+              </div>
+              <div id="calendarGrid" class="calendar-grid"></div>
+              <div class="streak-banner">
+                <div>
+                  <div class="status" style="margin:0;">Sequência atual de leitura</div>
+                  <strong id="streakValue" style="font-size:1.15rem; color:var(--accent);">0 dias</strong>
+                </div>
+                <div id="monthSummaryText" class="status" style="margin:0; text-align:right;">0 dias marcados no mês</div>
+              </div>
             </div>
-            <div id="timerDisplay" class="timer-display">00:00</div>
-            <div id="timerMetaHint" class="status" style="text-align:center;">Meta: 20 min • Continua contando após atingir</div>
-            <div id="goalAlert" class="goal-alert hidden">Meta atingida! O cronômetro continua registrando o tempo extra caso você queira ler mais.</div>
-            <div class="row" style="justify-content:center;">
-              <button id="startTimerBtn" class="primary" type="button">Iniciar</button>
-              <button id="pauseTimerBtn" class="secondary" type="button">Pausar</button>
-              <button id="resumeTimerBtn" class="secondary hidden" type="button">Retomar</button>
-              <button id="finishTimerBtn" class="danger" type="button">Finalizar e registrar</button>
+
+            <div class="card" style="margin:0;">
+              <h2>Cronômetro de leitura</h2>
+              <div class="grid-2">
+                <div><label for="timerBookSelect">Livro da sessão</label><select id="timerBookSelect"></select></div>
+                <div><label for="goalMinutesInput">Meta (min)</label><input id="goalMinutesInput" type="number" min="1" value="20" /></div>
+              </div>
+              <div id="timerDisplay" class="timer-display">00:00</div>
+              <div id="timerMetaHint" class="status" style="text-align:center;">Meta: 20 min • Continua contando após atingir</div>
+              <div id="goalAlert" class="goal-alert hidden">Meta atingida! O cronômetro continua registrando o tempo extra.</div>
+              <div class="row" style="justify-content:center;">
+                <button id="startTimerBtn" class="primary" type="button">Iniciar</button>
+                <button id="pauseTimerBtn" class="secondary" type="button">Pausar</button>
+                <button id="resumeTimerBtn" class="secondary hidden" type="button">Retomar</button>
+                <button id="finishTimerBtn" class="danger" type="button">Finalizar</button>
+              </div>
             </div>
           </div>
+
           <div id="sessionFormCard" class="card">
             <h2>Registro de sessão &amp; Relatório pós-leitura</h2>
             <form id="sessionForm">
@@ -468,7 +458,8 @@
 
         <div id="view-booktalk" class="hidden">
           <div class="card">
-            <h2>Booktalk — Resenhas &amp; Teorias</h2>
+            <h2>Booktalk — Feed Compartilhado</h2>
+            <p class="status">Posts visíveis para contas logadas. Só o autor pode excluir o próprio post.</p>
             <form id="booktalkForm">
               <div class="grid-2">
                 <div><label for="btBookSelect">Livro</label><select id="btBookSelect"></select></div>
@@ -552,6 +543,8 @@
     const weatherBox = document.getElementById("weatherBox");
     const calendarTitle = document.getElementById("calendarTitle");
     const calendarGrid = document.getElementById("calendarGrid");
+    const streakValue = document.getElementById("streakValue");
+    const monthSummaryText = document.getElementById("monthSummaryText");
 
     const bookForm = document.getElementById("bookForm");
     const bookFormTitle = document.getElementById("bookFormTitle");
@@ -671,6 +664,23 @@
 
     document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
 
+    function computeStreak(dateSet) {
+      const cursor = new Date();
+      let iso = cursor.toISOString().slice(0, 10);
+      if (!dateSet.has(iso)) {
+        cursor.setDate(cursor.getDate() - 1);
+        iso = cursor.toISOString().slice(0, 10);
+        if (!dateSet.has(iso)) return 0;
+      }
+      let streak = 0;
+      while (dateSet.has(iso)) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+        iso = cursor.toISOString().slice(0, 10);
+      }
+      return streak;
+    }
+
     function renderCalendar() {
       const year = calendarCursor.getFullYear();
       const month = calendarCursor.getMonth();
@@ -678,20 +688,27 @@
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const todayIso = new Date().toISOString().slice(0, 10);
 
-      const sessionDates = new Set(allSessions.map((s) => String(s.date || "").slice(0, 10)));
+      const sessionDates = new Set(allSessions.map((s) => String(s.date || "").slice(0, 10)).filter(Boolean));
       const label = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(calendarCursor);
       calendarTitle.textContent = `Calendário de leitura — ${label}`;
 
+      let monthMarked = 0;
       const cells = [];
       for (let i = 0; i < firstDay; i++) cells.push(`<div></div>`);
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const hasSession = sessionDates.has(iso);
+        if (hasSession) monthMarked += 1;
         const classes = ["cal-day"];
-        if (sessionDates.has(iso)) classes.push("has-session");
+        if (hasSession) classes.push("has-session");
         if (iso === todayIso) classes.push("today");
-        cells.push(`<div class="${classes.join(" ")}" title="${sessionDates.has(iso) ? "Teve leitura" : "Sem sessão"}">${d}</div>`);
+        cells.push(`<div class="${classes.join(" ")}" title="${hasSession ? "Teve leitura" : "Sem sessão"}">${d}</div>`);
       }
       calendarGrid.innerHTML = cells.join("");
+
+      const streak = computeStreak(sessionDates);
+      streakValue.textContent = `${streak} ${streak === 1 ? "dia" : "dias"}`;
+      monthSummaryText.textContent = `${monthMarked} ${monthMarked === 1 ? "dia marcado" : "dias marcados"} no mês`;
     }
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
@@ -850,11 +867,26 @@
       if (!filtered.length) { btFeed.innerHTML = `<p class="status">Nenhum post neste filtro ainda.</p>`; return; }
       const sorted = [...filtered].sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
       btFeed.innerHTML = sorted.map((post) => {
+        const isOwner = Boolean(currentUser && post.authorUid === currentUser.uid);
         const stars = "★".repeat(Number(post.rating || 5)) + "☆".repeat(Math.max(0, 5 - Number(post.rating || 5)));
         const bodyHtml = post.hasSpoiler
           ? `<div class="spoiler-box"><div class="spoiler-blur" data-spoiler-text="${post.id}">${escapeHtml(post.text || "")}</div><div class="spoiler-overlay" data-spoiler-overlay="${post.id}"><span class="badge badge-spoiler">${escapeHtml(post.spoilerWhere ? `Spoiler: ${post.spoilerWhere}` : "Contém spoiler")}</span><button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button></div></div>`
           : `<div class="status" style="margin:0;color:var(--text);white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
-        return `<article class="post-card"><div class="row" style="margin-top:0;justify-content:space-between;"><div style="display:flex;gap:6px;flex-wrap:wrap;">${post.bookTitle ? `<span class="badge">${escapeHtml(post.bookTitle)}</span>` : ""}<span class="badge" style="color:var(--accent);">${stars}</span>${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}</div><button class="danger" type="button" data-bt-del="${post.id}">Excluir</button></div><h3>${escapeHtml(post.title || "Sem título")}</h3>${bodyHtml}</article>`;
+        return `
+          <article class="post-card">
+            <div class="row" style="margin-top:0;justify-content:space-between;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="badge">${escapeHtml(post.authorEmail || "Leitor")}</span>
+                ${post.bookTitle ? `<span class="badge">${escapeHtml(post.bookTitle)}</span>` : ""}
+                <span class="badge" style="color:var(--accent);">${stars}</span>
+                ${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}
+              </div>
+              ${isOwner ? `<button class="danger" type="button" data-bt-del="${post.id}">Excluir</button>` : ""}
+            </div>
+            <h3>${escapeHtml(post.title || "Sem título")}</h3>
+            ${bodyHtml}
+          </article>
+        `;
       }).join("");
       btFeed.querySelectorAll("[data-reveal-spoiler]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -866,7 +898,12 @@
       btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           if (!currentUser || !window.confirm("Excluir este post?")) return;
-          await deleteDoc(doc(db, "usuarios", currentUser.uid, "booktalk", btn.dataset.btDel));
+          try {
+            await deleteDoc(doc(db, "booktalk_posts", btn.dataset.btDel));
+            btStatus.textContent = "Post removido.";
+          } catch (err) {
+            btStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
+          }
         });
       });
     }
@@ -875,19 +912,26 @@
       e.preventDefault();
       if (!currentUser) return;
       const selectedBook = allBooks.find((b) => b.id === btBookSelect.value);
-      await addDoc(collection(db, "usuarios", currentUser.uid, "booktalk"), {
-        bookId: selectedBook?.id || null,
-        bookTitle: selectedBook?.title || "",
-        rating: Number(document.getElementById("btRatingSelect").value || 5),
-        title: document.getElementById("btTitleInput").value.trim(),
-        text: document.getElementById("btTextInput").value.trim(),
-        hasSpoiler: Boolean(btSpoilerCheck.checked),
-        spoilerWhere: btSpoilerCheck.checked ? document.getElementById("btSpoilerWhereInput").value.trim() : "",
-        criadoEm: serverTimestamp()
-      });
-      btForm.reset();
-      btSpoilerWhereWrap.classList.add("hidden");
-      btStatus.textContent = "Post publicado no Booktalk!";
+      btStatus.textContent = "Publicando no feed compartilhado...";
+      try {
+        await addDoc(collection(db, "booktalk_posts"), {
+          authorUid: currentUser.uid,
+          authorEmail: currentUser.email || "Leitor",
+          bookId: selectedBook?.id || null,
+          bookTitle: selectedBook?.title || "",
+          rating: Number(document.getElementById("btRatingSelect").value || 5),
+          title: document.getElementById("btTitleInput").value.trim(),
+          text: document.getElementById("btTextInput").value.trim(),
+          hasSpoiler: Boolean(btSpoilerCheck.checked),
+          spoilerWhere: btSpoilerCheck.checked ? document.getElementById("btSpoilerWhereInput").value.trim() : "",
+          criadoEm: serverTimestamp()
+        });
+        btForm.reset();
+        btSpoilerWhereWrap.classList.add("hidden");
+        btStatus.textContent = "Post publicado no Booktalk compartilhado!";
+      } catch (err) {
+        btStatus.textContent = `Erro ao publicar: ${err.code || err.message}`;
+      }
     });
 
     async function importBookFromExplore(item, statusLabel) {
@@ -1031,7 +1075,11 @@
       unsubBooks = onSnapshot(collection(db, "usuarios", user.uid, "livros"), (s) => { allBooks = s.docs.map((d) => ({ id: d.id, ...d.data() })); syncBookSelects(); updateHomeStats(); renderBooks(); });
       unsubSessions = onSnapshot(collection(db, "usuarios", user.uid, "sessoes"), (s) => { allSessions = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateHomeStats(); renderSessions(); });
       unsubScrap = onSnapshot(collection(db, "usuarios", user.uid, "scrapbook"), (s) => { allScrap = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderScrap(); });
-      unsubBooktalk = onSnapshot(collection(db, "usuarios", user.uid, "booktalk"), (s) => { allPosts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderBooktalk(); });
+      unsubBooktalk = onSnapshot(
+        collection(db, "booktalk_posts"),
+        (s) => { allPosts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderBooktalk(); },
+        (err) => { btStatus.textContent = `Erro ao carregar Booktalk: ${err.code || err.message}`; }
+      );
     });
   </script>
 </body>
