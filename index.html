@@ -67,6 +67,26 @@
       padding: 20px;
       margin-bottom: 16px;
     }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0 6px;
+    }
+    .auth-tab {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .auth-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
     .home-hero {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -224,21 +244,32 @@
     </aside>
 
     <main>
-      <section id="authCard" class="card">
-        <h1>Acesso privado</h1>
-        <p class="status">Entre com sua conta ou cadastre-se para conectar ao Cloud Firestore.</p>
-        <label for="emailInput">E-mail</label>
-        <input id="emailInput" type="email" autocomplete="email" />
-        <label for="passwordInput">Senha</label>
-        <input id="passwordInput" type="password" autocomplete="current-password" />
-        <label for="nicknameInput">Apelido (obrigatório ao criar conta — não aparece e-mail no feed)</label>
-        <div class="inline-field">
-          <input id="nicknameInput" type="text" maxlength="30" placeholder="Ex.: LeitorNoturno" autocomplete="nickname" />
-          <button id="randomNickBtn" class="secondary" type="button" title="Gerar apelido aleatório">🎲</button>
+      <section id="authCard" class="card" style="max-width:520px; margin:40px auto;">
+        <h1>The Reading Room</h1>
+        <p class="status" style="margin-top:0;">Entre na sua estante privada ou crie uma conta com apelido único.</p>
+
+        <div class="auth-tabs">
+          <button id="tabLoginBtn" class="auth-tab active" type="button">Entrar</button>
+          <button id="tabRegisterBtn" class="auth-tab" type="button">Criar conta</button>
         </div>
+
+        <label for="emailInput">E-mail</label>
+        <input id="emailInput" type="email" autocomplete="email" placeholder="seu@email.com" />
+
+        <div id="registerNickWrap" class="hidden">
+          <label for="nicknameInput">Apelido único (aparece no Booktalk em vez do e-mail)</label>
+          <div class="inline-field">
+            <input id="nicknameInput" type="text" maxlength="30" placeholder="Ex.: LeitorNoturno" autocomplete="nickname" />
+            <button id="randomNickBtn" class="secondary" type="button" title="Gerar apelido aleatório">🎲</button>
+          </div>
+        </div>
+
+        <label for="passwordInput">Senha</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" />
+
         <div class="row">
-          <button id="loginBtn" class="primary" type="button">Entrar</button>
-          <button id="registerBtn" class="secondary" type="button">Criar conta</button>
+          <button id="loginBtn" class="primary" type="button" style="width:100%;">Entrar na minha conta</button>
+          <button id="registerBtn" class="primary hidden" type="button" style="width:100%;">Criar conta com apelido único</button>
         </div>
         <div id="authStatus" class="status"></div>
       </section>
@@ -258,9 +289,9 @@
               <div id="nickStatus" class="status"></div>
 
               <div id="nickModal" class="card hidden" style="background:#fff; margin-top:12px;">
-                <h3 style="margin-top:0;">Trocar apelido</h3>
+                <h3 style="margin-top:0;">Trocar apelido (único)</h3>
                 <div class="inline-field">
-                  <input id="profileNickInput" type="text" maxlength="30" placeholder="Seu apelido" />
+                  <input id="profileNickInput" type="text" maxlength="30" placeholder="Seu novo apelido" />
                   <button id="profileRandomNickBtn" class="secondary" type="button" title="Gerar apelido aleatório">🎲</button>
                 </div>
                 <div class="row">
@@ -357,6 +388,14 @@
           </div>
           <div class="card">
             <h2>Minha estante</h2>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input id="librarySearchInput" type="search" placeholder="Buscar por título ou autor..." aria-label="Buscar na biblioteca" />
+              <select id="librarySortSelect" aria-label="Ordenar biblioteca">
+                <option value="recent">Mais recentes primeiro</option>
+                <option value="title">Título (A–Z)</option>
+                <option value="progress">Maior progresso (%)</option>
+              </select>
+            </div>
             <div id="statusFilters" class="filters">
               <button class="chip active" data-filter="Todos">Todos</button>
               <button class="chip" data-filter="Lendo">Lendo</button>
@@ -526,10 +565,10 @@
       doc,
       setDoc,
       getDoc,
+      deleteDoc,
       collection,
       addDoc,
       updateDoc,
-      deleteDoc,
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -562,9 +601,15 @@
     const appViews = document.getElementById("appViews");
     const logoutBtn = document.getElementById("logoutBtn");
     const authStatus = document.getElementById("authStatus");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+    const registerNickWrap = document.getElementById("registerNickWrap");
     const emailInput = document.getElementById("emailInput");
     const passwordInput = document.getElementById("passwordInput");
     const nicknameInput = document.getElementById("nicknameInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const registerBtn = document.getElementById("registerBtn");
+
     const nickModal = document.getElementById("nickModal");
     const currentNickBadge = document.getElementById("currentNickBadge");
     const profileNickInput = document.getElementById("profileNickInput");
@@ -585,6 +630,8 @@
     const cancelEditBtn = document.getElementById("cancelEditBtn");
     const bookStatus = document.getElementById("bookStatus");
     const booksGrid = document.getElementById("booksGrid");
+    const librarySearchInput = document.getElementById("librarySearchInput");
+    const librarySortSelect = document.getElementById("librarySortSelect");
 
     const timerBookSelect = document.getElementById("timerBookSelect");
     const sessionBookSelect = document.getElementById("sessionBookSelect");
@@ -617,6 +664,26 @@
     const VIEWS = ["home", "library", "planner", "scrapbook", "explore", "booktalk"];
     sessionDateInput.value = new Date().toISOString().slice(0, 10);
 
+    function setAuthMode(mode) {
+      const isRegister = mode === "register";
+      tabLoginBtn.classList.toggle("active", !isRegister);
+      tabRegisterBtn.classList.toggle("active", isRegister);
+      registerNickWrap.classList.toggle("hidden", !isRegister);
+      loginBtn.classList.toggle("hidden", isRegister);
+      registerBtn.classList.toggle("hidden", !isRegister);
+      authStatus.textContent = "";
+    }
+    tabLoginBtn.addEventListener("click", () => setAuthMode("login"));
+    tabRegisterBtn.addEventListener("click", () => setAuthMode("register"));
+
+    function normalizeNickKey(nick = "") {
+      return nick
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+    }
+
     function generateRandomNickname() {
       const adjs = ["Noturno", "Curioso", "Literario", "Sonhador", "Silencioso", "Calmo", "Voraz", "Poetico", "Errante"];
       const nouns = ["Leitor", "Cronista", "Escriba", "Viajante", "Bibliotecario", "Observador", "Capitulo", "Marcador"];
@@ -636,10 +703,33 @@
       nickModal.classList.remove("hidden");
       profileNickInput.focus();
     });
-
     document.getElementById("cancelNickBtn").addEventListener("click", () => {
       nickModal.classList.add("hidden");
     });
+
+    async function claimUniqueNickname(uid, rawNick, previousNick = "") {
+      const cleanNick = rawNick.trim();
+      const key = normalizeNickKey(cleanNick);
+      if (key.length < 3) {
+        return { ok: false, error: "Use um apelido com pelo menos 3 letras ou números." };
+      }
+      const nickRef = doc(db, "apelidos", key);
+      const snap = await getDoc(nickRef);
+      if (snap.exists() && snap.data()?.uid !== uid) {
+        return { ok: false, error: "Esse apelido já está em uso por outra conta. Tente outro ou clique no dado 🎲." };
+      }
+      await setDoc(nickRef, { uid, nickname: cleanNick, criadoEm: serverTimestamp() });
+
+      const prevKey = normalizeNickKey(previousNick);
+      if (prevKey && prevKey !== key) {
+        const prevRef = doc(db, "apelidos", prevKey);
+        const prevSnap = await getDoc(prevRef);
+        if (prevSnap.exists() && prevSnap.data()?.uid === uid) {
+          await deleteDoc(prevRef).catch(() => {});
+        }
+      }
+      return { ok: true, nickname: cleanNick };
+    }
 
     document.getElementById("saveNickBtn").addEventListener("click", async () => {
       if (!currentUser) return;
@@ -648,18 +738,23 @@
         nickStatus.textContent = "Digite um apelido antes de salvar.";
         return;
       }
-      nickStatus.textContent = "Salvando apelido...";
+      nickStatus.textContent = "Verificando disponibilidade...";
       try {
+        const res = await claimUniqueNickname(currentUser.uid, newNick, currentNickname);
+        if (!res.ok) {
+          nickStatus.textContent = res.error;
+          return;
+        }
         await setDoc(
           doc(db, "usuarios", currentUser.uid, "perfil", "principal"),
-          { nickname: newNick, atualizadoEm: serverTimestamp() },
+          { nickname: res.nickname, atualizadoEm: serverTimestamp() },
           { merge: true }
         );
-        currentNickname = newNick;
+        currentNickname = res.nickname;
         currentNickBadge.textContent = `Apelido: ${currentNickname}`;
         userBadge.textContent = `Sessão ativa: ${currentNickname}`;
         nickModal.classList.add("hidden");
-        nickStatus.textContent = "Apelido atualizado! Novos posts no Booktalk já saem com ele.";
+        nickStatus.textContent = "Apelido único atualizado! Novos posts no Booktalk já saem com ele.";
       } catch (err) {
         nickStatus.textContent = `Erro ao salvar apelido: ${err.code || err.message}`;
       }
@@ -687,6 +782,8 @@
         renderBooks();
       });
     });
+    librarySearchInput.addEventListener("input", renderBooks);
+    librarySortSelect.addEventListener("change", renderBooks);
 
     document.querySelectorAll("#btFilters .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -1107,13 +1204,35 @@
     function resetBookForm() { bookForm.reset(); bookIdInput.value = ""; bookFormTitle.textContent = "Adicionar livro à biblioteca"; cancelEditBtn.classList.add("hidden"); }
     cancelEditBtn.addEventListener("click", resetBookForm);
 
+    function bookProgressPct(book) {
+      const total = Number(book.pagesTotal || 0);
+      const read = Math.min(Number(book.pagesRead || 0), total > 0 ? total : Number(book.pagesRead || 0));
+      return total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0;
+    }
+
     function renderBooks() {
-      const filtered = currentFilter === "Todos" ? allBooks : allBooks.filter((b) => b.status === currentFilter);
-      if (!filtered.length) { booksGrid.innerHTML = `<p class="status">Nenhum livro neste filtro ainda.</p>`; return; }
+      const q = (librarySearchInput.value || "").trim().toLowerCase();
+      let filtered = currentFilter === "Todos" ? [...allBooks] : allBooks.filter((b) => b.status === currentFilter);
+      if (q) {
+        filtered = filtered.filter((b) =>
+          String(b.title || "").toLowerCase().includes(q) ||
+          String(b.author || "").toLowerCase().includes(q)
+        );
+      }
+      const sortMode = librarySortSelect.value;
+      if (sortMode === "title") {
+        filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "pt-BR"));
+      } else if (sortMode === "progress") {
+        filtered.sort((a, b) => bookProgressPct(b) - bookProgressPct(a));
+      } else {
+        filtered.sort((a, b) => (b.atualizadoEm?.seconds || b.criadoEm?.seconds || 0) - (a.atualizadoEm?.seconds || a.criadoEm?.seconds || 0));
+      }
+
+      if (!filtered.length) { booksGrid.innerHTML = `<p class="status">Nenhum livro encontrado.</p>`; return; }
       booksGrid.innerHTML = filtered.map((book) => {
         const total = Number(book.pagesTotal || 0);
         const read = Math.min(Number(book.pagesRead || 0), total > 0 ? total : Number(book.pagesRead || 0));
-        const pct = total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0;
+        const pct = bookProgressPct(book);
         return `<article class="book-card"><div class="cover-box">${book.coverUrl ? `<img src="${escapeHtml(book.coverUrl)}" alt="${escapeHtml(book.title)}" />` : `<span>Sem capa</span>`}</div><span class="badge">${escapeHtml(book.status || "Quero ler")}</span><h3>${escapeHtml(book.title)}</h3><div class="status" style="margin:0;">${escapeHtml(book.author)}</div><div class="status" style="margin:0;">${read} / ${total || "?"} pág. (${pct}%)</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="row" style="margin-top:auto;"><button class="secondary" type="button" data-edit="${book.id}">Editar</button><button class="danger" type="button" data-delete="${book.id}">Excluir</button></div></article>`;
       }).join("");
       booksGrid.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
@@ -1158,21 +1277,32 @@
       sessionStatus.textContent = "Sessão salva.";
     });
 
-    document.getElementById("loginBtn").addEventListener("click", () => {
+    loginBtn.addEventListener("click", () => {
       pendingRegisterNickname = "";
       signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
         .catch((e) => { authStatus.textContent = e.message; });
     });
 
-    document.getElementById("registerBtn").addEventListener("click", () => {
+    registerBtn.addEventListener("click", async () => {
       const nick = nicknameInput.value.trim();
-      if (!nick) {
-        authStatus.textContent = "Escolha um apelido (ou clique no dado 🎲) antes de criar a conta.";
+      const key = normalizeNickKey(nick);
+      if (key.length < 3) {
+        authStatus.textContent = "Escolha um apelido com pelo menos 3 caracteres (ou clique no dado 🎲).";
         return;
       }
-      pendingRegisterNickname = nick;
-      createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
-        .catch((e) => { authStatus.textContent = e.message; });
+      authStatus.textContent = "Verificando apelido único...";
+      try {
+        const checkSnap = await getDoc(doc(db, "apelidos", key));
+        if (checkSnap.exists()) {
+          authStatus.textContent = "Esse apelido já está em uso. Escolha outro ou clique no dado 🎲.";
+          return;
+        }
+        pendingRegisterNickname = nick;
+        await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+      } catch (e) {
+        pendingRegisterNickname = "";
+        authStatus.textContent = e.code ? `${e.code}: ${e.message}` : e.message;
+      }
     });
 
     logoutBtn.addEventListener("click", () => signOut(auth));
@@ -1194,24 +1324,34 @@
 
       const userRef = doc(db, "usuarios", user.uid, "perfil", "principal");
       const snap = await getDoc(userRef);
+      let chosenNick = "Leitor";
+
       if (!snap.exists()) {
-        const chosenNick = pendingRegisterNickname || generateRandomNickname();
+        const desired = pendingRegisterNickname || generateRandomNickname();
+        const res = await claimUniqueNickname(user.uid, desired, "");
+        chosenNick = res.ok ? res.nickname : generateRandomNickname();
+        if (!res.ok) await claimUniqueNickname(user.uid, chosenNick, "");
         await setDoc(userRef, {
-          email: user.email,
           nickname: chosenNick,
           criadoEm: serverTimestamp(),
           metaDiariaMinutos: 20
         });
-        currentNickname = chosenNick;
       } else {
         const data = snap.data() || {};
-        currentNickname = data.nickname || "Leitor";
+        chosenNick = data.nickname || "Leitor";
         if (pendingRegisterNickname) {
-          await setDoc(userRef, { nickname: pendingRegisterNickname }, { merge: true });
-          currentNickname = pendingRegisterNickname;
+          const res = await claimUniqueNickname(user.uid, pendingRegisterNickname, chosenNick);
+          if (res.ok) {
+            chosenNick = res.nickname;
+            await setDoc(userRef, { nickname: chosenNick }, { merge: true });
+          }
+        } else {
+          await claimUniqueNickname(user.uid, chosenNick, "").catch(() => {});
         }
       }
+
       pendingRegisterNickname = "";
+      currentNickname = chosenNick;
       profileNickInput.value = currentNickname;
       currentNickBadge.textContent = `Apelido: ${currentNickname}`;
       userBadge.textContent = `Sessão ativa: ${currentNickname}`;
