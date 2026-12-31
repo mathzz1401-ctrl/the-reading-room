@@ -194,7 +194,7 @@
     .spoiler-blur { filter: blur(6px); user-select: none; pointer-events: none; }
     .spoiler-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 6px; background: rgba(250, 247, 242, 0.72); border-radius: 8px;
+      justify-content: center; gap: 6px; background: rgba(250, 247, 242, 0.78); border-radius: 8px;
       text-align: center; padding: 10px;
     }
     .timer-display { font-family: "Cormorant Garamond", serif; font-size: 3.4rem; font-weight: 700; text-align: center; margin: 12px 0 4px; }
@@ -952,7 +952,21 @@
         const authorLabel = post.authorNickname || "Leitor";
         const stars = "★".repeat(Number(post.rating || 5)) + "☆".repeat(Math.max(0, 5 - Number(post.rating || 5)));
         const bodyHtml = post.hasSpoiler
-          ? `<div class="spoiler-box"><div class="spoiler-blur" data-spoiler-text="${post.id}">${escapeHtml(post.text || "")}</div><div class="spoiler-overlay" data-spoiler-overlay="${post.id}"><span class="badge badge-spoiler">${escapeHtml(post.spoilerWhere ? `Spoiler: ${post.spoilerWhere}` : "Contém spoiler")}</span><button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button></div></div>`
+          ? `
+            <div class="spoiler-box" data-spoiler-box="${post.id}">
+              <div class="spoiler-blur">${escapeHtml(post.text || "")}</div>
+              <div class="spoiler-overlay">
+                <span class="badge badge-spoiler">${escapeHtml(post.spoilerWhere ? `Spoiler: ${post.spoilerWhere}` : "Contém spoiler")}</span>
+                <button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button>
+              </div>
+            </div>
+            <div class="status hidden" data-spoiler-plain="${post.id}" style="margin:0;color:var(--text);white-space:pre-line;">
+              ${escapeHtml(post.text || "")}
+              <div class="row" style="margin-top:8px;">
+                <button class="secondary" type="button" data-hide-spoiler="${post.id}">Ocultar spoiler</button>
+              </div>
+            </div>
+          `
           : `<div class="status" style="margin:0;color:var(--text);white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
         return `
           <article class="post-card">
@@ -973,8 +987,15 @@
       btFeed.querySelectorAll("[data-reveal-spoiler]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.revealSpoiler;
-          btFeed.querySelector(`[data-spoiler-text="${id}"]`)?.classList.remove("spoiler-blur");
-          btFeed.querySelector(`[data-spoiler-overlay="${id}"]`)?.classList.add("hidden");
+          btFeed.querySelector(`[data-spoiler-box="${id}"]`)?.classList.add("hidden");
+          btFeed.querySelector(`[data-spoiler-plain="${id}"]`)?.classList.remove("hidden");
+        });
+      });
+      btFeed.querySelectorAll("[data-hide-spoiler]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.hideSpoiler;
+          btFeed.querySelector(`[data-spoiler-plain="${id}"]`)?.classList.add("hidden");
+          btFeed.querySelector(`[data-spoiler-box="${id}"]`)?.classList.remove("hidden");
         });
       });
       btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
