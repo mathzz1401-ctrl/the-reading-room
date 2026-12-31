@@ -59,7 +59,44 @@
       border-color: var(--border);
     }
     .nav-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    main { padding: 32px; max-width: 1080px; }
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+    .mobile-current-view {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .hamburger-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 34, 30, 0.35);
+      z-index: 30;
+    }
+    .drawer-backdrop.open { display: block; }
+    main { padding: 32px; max-width: 1080px; width: 100%; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -67,6 +104,14 @@
       padding: 20px;
       margin-bottom: 16px;
     }
+    .collapse-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .collapse-header h2 { margin: 0; }
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -217,19 +262,48 @@
       justify-content: center; gap: 6px; background: rgba(250, 247, 242, 0.78); border-radius: 8px;
       text-align: center; padding: 10px;
     }
+    .comments-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comment-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
     .timer-display { font-family: "Cormorant Garamond", serif; font-size: 3.4rem; font-weight: 700; text-align: center; margin: 12px 0 4px; }
     .goal-alert { background: #fff; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 0.92rem; }
     .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.92rem; color: var(--text); }
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
-      aside { border-right: none; border-bottom: 1px solid var(--border); }
+      .mobile-topbar { display: flex; }
+      aside {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        border-right: 1px solid var(--border);
+      }
+      aside.open { transform: translateX(0); }
+      main { padding: 16px; }
       .home-hero, .planner-top, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <div class="layout">
-    <aside>
+    <aside id="sidebarDrawer">
       <div class="brand">The Reading Room</div>
       <nav aria-label="Navegação principal">
         <button class="nav-btn active" data-view="home">Home</button>
@@ -244,6 +318,11 @@
     </aside>
 
     <main>
+      <div id="mobileTopbar" class="mobile-topbar hidden">
+        <span id="mobileCurrentView" class="mobile-current-view">Home</span>
+        <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Abrir menu">☰ Menu</button>
+      </div>
+
       <section id="authCard" class="card" style="max-width:520px; margin:40px auto;">
         <h1>The Reading Room</h1>
         <p class="status" style="margin-top:0;">Entre na sua estante privada ou crie uma conta com apelido único.</p>
@@ -350,8 +429,11 @@
 
         <div id="view-library" class="hidden">
           <div class="card">
-            <h2 id="bookFormTitle">Adicionar livro à biblioteca</h2>
-            <form id="bookForm">
+            <div id="toggleBookFormBtn" class="collapse-header">
+              <h2 id="bookFormTitle">Adicionar livro à biblioteca</h2>
+              <button class="secondary" type="button" id="bookFormToggleLabel">+ Abrir</button>
+            </div>
+            <form id="bookForm" class="hidden" style="margin-top:12px;">
               <input type="hidden" id="bookIdInput" />
               <div class="grid-2">
                 <div><label for="titleInput">Título *</label><input id="titleInput" required /></div>
@@ -487,8 +569,11 @@
 
         <div id="view-scrapbook" class="hidden">
           <div class="card">
-            <h2>Novo registro no Diário &amp; Scrapbook</h2>
-            <form id="scrapForm">
+            <div id="toggleScrapFormBtn" class="collapse-header">
+              <h2>Novo registro no Diário &amp; Scrapbook</h2>
+              <button class="secondary" type="button" id="scrapFormToggleLabel">+ Abrir</button>
+            </div>
+            <form id="scrapForm" class="hidden" style="margin-top:12px;">
               <div class="grid-2">
                 <div><label for="scrapTitleInput">Título ou frase-chave *</label><input id="scrapTitleInput" required /></div>
                 <div><label for="scrapBookSelect">Vincular a um livro (opcional)</label><select id="scrapBookSelect"></select></div>
@@ -523,9 +608,12 @@
 
         <div id="view-booktalk" class="hidden">
           <div class="card">
-            <h2>Booktalk — Feed Compartilhado</h2>
-            <p class="status">Posts visíveis para contas logadas usando seu apelido. Só o autor pode excluir o próprio post.</p>
-            <form id="booktalkForm">
+            <div id="toggleBtFormBtn" class="collapse-header">
+              <h2>Booktalk — Feed Compartilhado</h2>
+              <button class="secondary" type="button" id="btFormToggleLabel">+ Novo post</button>
+            </div>
+            <form id="booktalkForm" class="hidden" style="margin-top:12px;">
+              <p class="status">Posts visíveis para contas logadas usando seu apelido. Só o autor pode excluir o próprio post.</p>
               <div class="grid-2">
                 <div><label for="btBookSelect">Livro</label><select id="btBookSelect"></select></div>
                 <div><label for="btRatingSelect">Nota</label><select id="btRatingSelect"><option value="5">★★★★★ (5/5)</option><option value="4">★★★★☆ (4/5)</option><option value="3">★★★☆☆ (3/5)</option><option value="2">★★☆☆☆ (2/5)</option><option value="1">★☆☆☆☆ (1/5)</option></select></div>
@@ -590,12 +678,29 @@
     let currentNickname = "Leitor";
     let pendingRegisterNickname = "";
     let unsubBooks = null, unsubSessions = null, unsubScrap = null, unsubBooktalk = null;
+    const unsubCommentsByPost = new Map();
+    const commentsByPost = new Map();
     let allBooks = [], allSessions = [], allScrap = [], allPosts = [], exploreResults = [];
     let currentFilter = "Todos", btFilter = "Todos";
     let calendarCursor = new Date();
     calendarCursor.setDate(1);
 
     let timerSeconds = 0, timerInterval = null, goalReachedNotified = false;
+
+    const VIEW_LABELS = {
+      home: "Home",
+      library: "Biblioteca",
+      planner: "Planner & Cronômetro",
+      scrapbook: "Diário & Scrapbook",
+      explore: "Explorar",
+      booktalk: "Booktalk"
+    };
+
+    const sidebarDrawer = document.getElementById("sidebarDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const mobileTopbar = document.getElementById("mobileTopbar");
+    const mobileCurrentView = document.getElementById("mobileCurrentView");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
 
     const authCard = document.getElementById("authCard");
     const appViews = document.getElementById("appViews");
@@ -626,12 +731,25 @@
 
     const bookForm = document.getElementById("bookForm");
     const bookFormTitle = document.getElementById("bookFormTitle");
+    const bookFormToggleLabel = document.getElementById("bookFormToggleLabel");
     const bookIdInput = document.getElementById("bookIdInput");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
     const bookStatus = document.getElementById("bookStatus");
     const booksGrid = document.getElementById("booksGrid");
     const librarySearchInput = document.getElementById("librarySearchInput");
     const librarySortSelect = document.getElementById("librarySortSelect");
+
+    const scrapForm = document.getElementById("scrapForm");
+    const scrapFormToggleLabel = document.getElementById("scrapFormToggleLabel");
+    const scrapStatus = document.getElementById("scrapStatus");
+    const scrapGrid = document.getElementById("scrapGrid");
+
+    const btForm = document.getElementById("booktalkForm");
+    const btFormToggleLabel = document.getElementById("btFormToggleLabel");
+    const btSpoilerCheck = document.getElementById("btSpoilerCheck");
+    const btSpoilerWhereWrap = document.getElementById("btSpoilerWhereWrap");
+    const btStatus = document.getElementById("btStatus");
+    const btFeed = document.getElementById("btFeed");
 
     const timerBookSelect = document.getElementById("timerBookSelect");
     const sessionBookSelect = document.getElementById("sessionBookSelect");
@@ -647,22 +765,43 @@
     const sessionStatus = document.getElementById("sessionStatus");
     const sessionsList = document.getElementById("sessionsList");
 
-    const scrapForm = document.getElementById("scrapForm");
-    const scrapStatus = document.getElementById("scrapStatus");
-    const scrapGrid = document.getElementById("scrapGrid");
-
     const exploreForm = document.getElementById("exploreForm");
     const exploreStatus = document.getElementById("exploreStatus");
     const exploreGrid = document.getElementById("exploreGrid");
 
-    const btForm = document.getElementById("booktalkForm");
-    const btSpoilerCheck = document.getElementById("btSpoilerCheck");
-    const btSpoilerWhereWrap = document.getElementById("btSpoilerWhereWrap");
-    const btStatus = document.getElementById("btStatus");
-    const btFeed = document.getElementById("btFeed");
-
     const VIEWS = ["home", "library", "planner", "scrapbook", "explore", "booktalk"];
     sessionDateInput.value = new Date().toISOString().slice(0, 10);
+
+    function openDrawer() {
+      sidebarDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      sidebarDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+    hamburgerBtn.addEventListener("click", () => {
+      if (sidebarDrawer.classList.contains("open")) closeDrawer();
+      else openDrawer();
+    });
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    function setCollapsible(formEl, labelEl, open, openText = "+ Abrir", closeText = "Fechar") {
+      formEl.classList.toggle("hidden", !open);
+      labelEl.textContent = open ? closeText : openText;
+    }
+    document.getElementById("toggleBookFormBtn").addEventListener("click", () => {
+      const willOpen = bookForm.classList.contains("hidden");
+      setCollapsible(bookForm, bookFormToggleLabel, willOpen, "+ Abrir", "Fechar");
+    });
+    document.getElementById("toggleScrapFormBtn").addEventListener("click", () => {
+      const willOpen = scrapForm.classList.contains("hidden");
+      setCollapsible(scrapForm, scrapFormToggleLabel, willOpen, "+ Abrir", "Fechar");
+    });
+    document.getElementById("toggleBtFormBtn").addEventListener("click", () => {
+      const willOpen = btForm.classList.contains("hidden");
+      setCollapsible(btForm, btFormToggleLabel, willOpen, "+ Novo post", "Fechar");
+    });
 
     function setAuthMode(mode) {
       const isRegister = mode === "register";
@@ -754,7 +893,7 @@
         currentNickBadge.textContent = `Apelido: ${currentNickname}`;
         userBadge.textContent = `Sessão ativa: ${currentNickname}`;
         nickModal.classList.add("hidden");
-        nickStatus.textContent = "Apelido único atualizado! Novos posts no Booktalk já saem com ele.";
+        nickStatus.textContent = "Apelido único atualizado!";
       } catch (err) {
         nickStatus.textContent = `Erro ao salvar apelido: ${err.code || err.message}`;
       }
@@ -767,6 +906,8 @@
       VIEWS.forEach((name) => {
         document.getElementById(`view-${name}`).classList.toggle("hidden", name !== target);
       });
+      mobileCurrentView.textContent = VIEW_LABELS[target] || "The Reading Room";
+      closeDrawer();
     }
 
     document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
@@ -819,9 +960,9 @@
       return "Tempo variado";
     }
 
-    async function loadWeather() {
+    async function loadWeather(saveCity = false) {
       const city = (weatherCityInput.value || "Divinópolis").trim();
-      weatherBox.textContent = `Buscando clima para ${city}...`;
+      weatherBox.textContent = `A procurar clima para ${city}...`;
       try {
         const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pt`);
         const geoData = await geoRes.json();
@@ -835,12 +976,19 @@
         const cur = wData?.current;
         if (!cur) throw new Error("Sem dados atuais");
         weatherBox.textContent = `${place.name}: ${Math.round(cur.temperature_2m)}°C • ${describeWeather(cur.weather_code)} — bom clima para ler.`;
+        if (saveCity && currentUser) {
+          await setDoc(
+            doc(db, "usuarios", currentUser.uid, "perfil", "principal"),
+            { cidadeClima: place.name },
+            { merge: true }
+          ).catch(() => {});
+        }
       } catch {
-        weatherBox.textContent = "Clima indisponível no momento (sem conexão com o serviço).";
+        weatherBox.textContent = "Clima indisponível no momento.";
       }
     }
 
-    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
+    document.getElementById("refreshWeatherBtn").addEventListener("click", () => loadWeather(true));
 
     function computeStreak(dateSet) {
       const cursor = new Date();
@@ -867,7 +1015,7 @@
       const todayIso = new Date().toISOString().slice(0, 10);
 
       const sessionDates = new Set(allSessions.map((s) => String(s.date || "").slice(0, 10)).filter(Boolean));
-      const label = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(calendarCursor);
+      const label = new Intl.DateTimeFormat("pt-PT", { month: "long", year: "numeric" }).format(calendarCursor);
       calendarTitle.textContent = `Calendário de leitura — ${label}`;
 
       let monthMarked = 0;
@@ -990,23 +1138,32 @@
     }
 
     function renderSessions() {
-      if (!allSessions.length) { sessionsList.innerHTML = `<p class="status">Nenhuma sessão registrada ainda.</p>`; return; }
+      if (!allSessions.length) { sessionsList.innerHTML = `<p class="status">Nenhuma sessão registada ainda.</p>`; return; }
       const sorted = [...allSessions].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
       sessionsList.innerHTML = sorted.map((s) => `
         <article class="session-item">
-          <span class="badge">${escapeHtml(s.date || "Sem data")}</span>
+          <div class="row" style="margin-top:0; justify-content:space-between;">
+            <span class="badge">${escapeHtml(s.date || "Sem data")}</span>
+            <button class="danger" type="button" data-session-del="${s.id}">Excluir</button>
+          </div>
           <h3>${escapeHtml(s.bookTitle || "Livro")}</h3>
           <div class="status" style="margin:0;">Pág. ${Number(s.startPage || 0)} → ${Number(s.endPage || 0)} (${Number(s.pagesRead || 0)} pág.) • ${Number(s.durationMinutes || 0)} min</div>
           ${s.review?.opinion ? `<div class="status" style="margin:0;"><strong>Impressão:</strong> ${escapeHtml(s.review.opinion)}</div>` : ""}
         </article>
       `).join("");
+      sessionsList.querySelectorAll("[data-session-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser || !window.confirm("Excluir esta sessão do histórico?")) return;
+          await deleteDoc(doc(db, "usuarios", currentUser.uid, "sessoes", btn.dataset.sessionDel));
+        });
+      });
     }
 
     function renderScrap() {
-      if (!allScrap.length) { scrapGrid.innerHTML = `<p class="status">Nenhum registro no scrapbook ainda.</p>`; return; }
+      if (!allScrap.length) { scrapGrid.innerHTML = `<p class="status">Nenhum registo no scrapbook ainda.</p>`; return; }
       scrapGrid.innerHTML = allScrap.map((item) => `
         <article class="scrap-card" style="background:${escapeHtml(item.paperColor || "#FFFDF9")};">
-          ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "Registro")}" />` : ""}
+          ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "Registo")}" />` : ""}
           ${item.bookTitle ? `<span class="badge">${escapeHtml(item.bookTitle)}</span>` : ""}
           <h3>${escapeHtml(item.title || "Sem título")}</h3>
           <div class="status" style="margin:0;color:var(--text);">${escapeHtml(item.text || "")}</div>
@@ -1015,7 +1172,7 @@
       `).join("");
       scrapGrid.querySelectorAll("[data-scrap-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!currentUser || !window.confirm("Excluir este registro?")) return;
+          if (!currentUser || !window.confirm("Excluir este registo?")) return;
           await deleteDoc(doc(db, "usuarios", currentUser.uid, "scrapbook", btn.dataset.scrapDel));
         });
       });
@@ -1035,8 +1192,34 @@
         criadoEm: serverTimestamp()
       });
       scrapForm.reset();
-      scrapStatus.textContent = "Registro salvo no scrapbook.";
+      setCollapsible(scrapForm, scrapFormToggleLabel, false, "+ Abrir", "Fechar");
+      scrapStatus.textContent = "Registo guardado no scrapbook.";
     });
+
+    function syncCommentListeners(posts) {
+      const activeIds = new Set(posts.map((p) => p.id));
+      for (const [postId, unsub] of unsubCommentsByPost.entries()) {
+        if (!activeIds.has(postId)) {
+          unsub();
+          unsubCommentsByPost.delete(postId);
+          commentsByPost.delete(postId);
+        }
+      }
+      for (const post of posts) {
+        if (!unsubCommentsByPost.has(post.id)) {
+          const unsub = onSnapshot(
+            collection(db, "booktalk_posts", post.id, "comentarios"),
+            (snap) => {
+              const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              list.sort((a, b) => (a.criadoEm?.seconds || 0) - (b.criadoEm?.seconds || 0));
+              commentsByPost.set(post.id, list);
+              renderBooktalk();
+            }
+          );
+          unsubCommentsByPost.set(post.id, unsub);
+        }
+      }
+    }
 
     function renderBooktalk() {
       let filtered = allPosts;
@@ -1065,6 +1248,21 @@
             </div>
           `
           : `<div class="status" style="margin:0;color:var(--text);white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
+
+        const comments = commentsByPost.get(post.id) || [];
+        const commentsHtml = comments.map((c) => {
+          const canDel = Boolean(currentUser && c.authorUid === currentUser.uid);
+          return `
+            <div class="comment-item">
+              <div class="row" style="margin-top:0; justify-content:space-between;">
+                <strong>${escapeHtml(c.authorNickname || "Leitor")}</strong>
+                ${canDel ? `<button class="danger" type="button" style="padding:3px 8px; font-size:0.75rem;" data-del-comment="${post.id}::${c.id}">Apagar</button>` : ""}
+              </div>
+              <div style="margin-top:4px; white-space:pre-line;">${escapeHtml(c.text || "")}</div>
+            </div>
+          `;
+        }).join("");
+
         return `
           <article class="post-card">
             <div class="row" style="margin-top:0;justify-content:space-between;">
@@ -1078,9 +1276,18 @@
             </div>
             <h3>${escapeHtml(post.title || "Sem título")}</h3>
             ${bodyHtml}
+            <div class="comments-box">
+              <div class="status" style="margin:0;"><strong>Respostas (${comments.length})</strong></div>
+              ${commentsHtml || `<div class="status" style="margin:0;">Seja o primeiro a responder.</div>`}
+              <form class="inline-field" data-comment-form="${post.id}" style="margin-top:4px;">
+                <input type="text" maxlength="400" placeholder="Escrever resposta curta..." required />
+                <button class="secondary" type="submit">Responder</button>
+              </form>
+            </div>
           </article>
         `;
       }).join("");
+
       btFeed.querySelectorAll("[data-reveal-spoiler]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.revealSpoiler;
@@ -1098,12 +1305,32 @@
       btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           if (!currentUser || !window.confirm("Excluir este post?")) return;
-          try {
-            await deleteDoc(doc(db, "booktalk_posts", btn.dataset.btDel));
-            btStatus.textContent = "Post removido.";
-          } catch (err) {
-            btStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
-          }
+          await deleteDoc(doc(db, "booktalk_posts", btn.dataset.btDel));
+        });
+      });
+      btFeed.querySelectorAll("[data-comment-form]").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentUser) return;
+          const postId = form.dataset.commentForm;
+          const input = form.querySelector("input");
+          const text = (input?.value || "").trim();
+          if (!text) return;
+          await addDoc(collection(db, "booktalk_posts", postId, "comentarios"), {
+            authorUid: currentUser.uid,
+            authorNickname: currentNickname || "Leitor",
+            text,
+            criadoEm: serverTimestamp()
+          });
+          input.value = "";
+        });
+      });
+      btFeed.querySelectorAll("[data-del-comment]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          const [postId, commentId] = btn.dataset.delComment.split("::");
+          if (!postId || !commentId) return;
+          await deleteDoc(doc(db, "booktalk_posts", postId, "comentarios", commentId));
         });
       });
     }
@@ -1112,7 +1339,7 @@
       e.preventDefault();
       if (!currentUser) return;
       const selectedBook = allBooks.find((b) => b.id === btBookSelect.value);
-      btStatus.textContent = "Publicando no feed compartilhado...";
+      btStatus.textContent = "A publicar no feed partilhado...";
       try {
         await addDoc(collection(db, "booktalk_posts"), {
           authorUid: currentUser.uid,
@@ -1128,7 +1355,8 @@
         });
         btForm.reset();
         btSpoilerWhereWrap.classList.add("hidden");
-        btStatus.textContent = "Post publicado no Booktalk compartilhado!";
+        setCollapsible(btForm, btFormToggleLabel, false, "+ Novo post", "Fechar");
+        btStatus.textContent = "Post publicado no Booktalk!";
       } catch (err) {
         btStatus.textContent = `Erro ao publicar: ${err.code || err.message}`;
       }
@@ -1143,7 +1371,7 @@
         notes: `Importado de ${item.source || "catálogo"}.`, origem: item.source || "openlibrary",
         criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp()
       });
-      exploreStatus.textContent = `"${item.title}" salvo em "${statusLabel}"!`;
+      exploreStatus.textContent = `"${item.title}" guardado em "${statusLabel}"!`;
     }
 
     function renderExploreResults() {
@@ -1170,7 +1398,7 @@
       const mode = document.getElementById("exploreModeSelect").value;
       const preferPt = document.getElementById("exploreLangSelect").value === "por";
       if (!rawQuery) return;
-      exploreStatus.textContent = "Buscando...";
+      exploreStatus.textContent = "A procurar...";
       exploreResults = [];
       const cleanIsbn = rawQuery.replaceAll("-", "").replaceAll(" ", "");
       const params = new URLSearchParams({ limit: "12" });
@@ -1201,7 +1429,13 @@
       renderExploreResults();
     });
 
-    function resetBookForm() { bookForm.reset(); bookIdInput.value = ""; bookFormTitle.textContent = "Adicionar livro à biblioteca"; cancelEditBtn.classList.add("hidden"); }
+    function resetBookForm() {
+      bookForm.reset();
+      bookIdInput.value = "";
+      bookFormTitle.textContent = "Adicionar livro à biblioteca";
+      cancelEditBtn.classList.add("hidden");
+      setCollapsible(bookForm, bookFormToggleLabel, false, "+ Abrir", "Fechar");
+    }
     cancelEditBtn.addEventListener("click", resetBookForm);
 
     function bookProgressPct(book) {
@@ -1221,7 +1455,7 @@
       }
       const sortMode = librarySortSelect.value;
       if (sortMode === "title") {
-        filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "pt-BR"));
+        filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "pt"));
       } else if (sortMode === "progress") {
         filtered.sort((a, b) => bookProgressPct(b) - bookProgressPct(a));
       } else {
@@ -1241,6 +1475,8 @@
         statusInput.value = b.status || "Quero ler"; pagesTotalInput.value = b.pagesTotal ?? 0; pagesReadInput.value = b.pagesRead ?? 0;
         genreInput.value = b.genre || ""; coverUrlInput.value = b.coverUrl || ""; notesInput.value = b.notes || "";
         bookFormTitle.textContent = "Editar livro"; cancelEditBtn.classList.remove("hidden");
+        setCollapsible(bookForm, bookFormToggleLabel, true, "+ Abrir", "Fechar");
+        bookForm.scrollIntoView({ behavior: "smooth" });
       }));
       booksGrid.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!currentUser || !window.confirm("Remover este livro?")) return;
@@ -1258,7 +1494,7 @@
       const colRef = collection(db, "usuarios", currentUser.uid, "livros");
       if (bookIdInput.value) await updateDoc(doc(colRef, bookIdInput.value), payload);
       else await addDoc(colRef, { ...payload, criadoEm: serverTimestamp() });
-      resetBookForm(); bookStatus.textContent = "Salvo na estante.";
+      resetBookForm(); bookStatus.textContent = "Guardado na estante.";
     });
 
     document.getElementById("sessionForm").addEventListener("submit", async (e) => {
@@ -1274,7 +1510,7 @@
         criadoEm: serverTimestamp()
       });
       await updateDoc(doc(db, "usuarios", currentUser.uid, "livros", book.id), { pagesRead: book.pagesTotal > 0 ? Math.min(Number(book.pagesTotal), endPage) : endPage, atualizadoEm: serverTimestamp() });
-      sessionStatus.textContent = "Sessão salva.";
+      sessionStatus.textContent = "Sessão guardada.";
     });
 
     loginBtn.addEventListener("click", () => {
@@ -1290,7 +1526,7 @@
         authStatus.textContent = "Escolha um apelido com pelo menos 3 caracteres (ou clique no dado 🎲).";
         return;
       }
-      authStatus.textContent = "Verificando apelido único...";
+      authStatus.textContent = "A verificar apelido único...";
       try {
         const checkSnap = await getDoc(doc(db, "apelidos", key));
         if (checkSnap.exists()) {
@@ -1305,22 +1541,31 @@
       }
     });
 
-    logoutBtn.addEventListener("click", () => signOut(auth));
+    logoutBtn.addEventListener("click", () => {
+      closeDrawer();
+      signOut(auth);
+    });
 
     onAuthStateChanged(auth, async (user) => {
       [unsubBooks, unsubSessions, unsubScrap, unsubBooktalk].forEach((fn) => fn && fn());
+      for (const unsub of unsubCommentsByPost.values()) unsub();
+      unsubCommentsByPost.clear();
+      commentsByPost.clear();
+
       allBooks = []; allSessions = []; allScrap = []; allPosts = []; currentUser = user;
       if (!user) {
         authCard.classList.remove("hidden");
         appViews.classList.add("hidden");
+        mobileTopbar.classList.add("hidden");
         logoutBtn.classList.add("hidden");
         nickModal.classList.add("hidden");
+        closeDrawer();
         return;
       }
       authCard.classList.add("hidden");
       appViews.classList.remove("hidden");
+      mobileTopbar.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
-      loadWeather();
 
       const userRef = doc(db, "usuarios", user.uid, "perfil", "principal");
       const snap = await getDoc(userRef);
@@ -1339,6 +1584,7 @@
       } else {
         const data = snap.data() || {};
         chosenNick = data.nickname || "Leitor";
+        if (data.cidadeClima) weatherCityInput.value = data.cidadeClima;
         if (pendingRegisterNickname) {
           const res = await claimUniqueNickname(user.uid, pendingRegisterNickname, chosenNick);
           if (res.ok) {
@@ -1350,19 +1596,25 @@
         }
       }
 
+      loadWeather(false);
+
       pendingRegisterNickname = "";
       currentNickname = chosenNick;
       profileNickInput.value = currentNickname;
       currentNickBadge.textContent = `Apelido: ${currentNickname}`;
       userBadge.textContent = `Sessão ativa: ${currentNickname}`;
-      docCheck.textContent = "Conexão ao Firestore confirmada.";
+      docCheck.textContent = "Ligação ao Firestore confirmada.";
 
       unsubBooks = onSnapshot(collection(db, "usuarios", user.uid, "livros"), (s) => { allBooks = s.docs.map((d) => ({ id: d.id, ...d.data() })); syncBookSelects(); updateHomeStats(); renderBooks(); });
       unsubSessions = onSnapshot(collection(db, "usuarios", user.uid, "sessoes"), (s) => { allSessions = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateHomeStats(); renderSessions(); });
       unsubScrap = onSnapshot(collection(db, "usuarios", user.uid, "scrapbook"), (s) => { allScrap = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderScrap(); });
       unsubBooktalk = onSnapshot(
         collection(db, "booktalk_posts"),
-        (s) => { allPosts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderBooktalk(); },
+        (s) => {
+          allPosts = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+          syncCommentListeners(allPosts);
+          renderBooktalk();
+        },
         (err) => { btStatus.textContent = `Erro ao carregar Booktalk: ${err.code || err.message}`; }
       );
     });
