@@ -88,6 +88,10 @@
       color: var(--text);
       font-family: "Inter", sans-serif;
     }
+    input[type="checkbox"] {
+      width: auto;
+      margin-top: 0;
+    }
     textarea { min-height: 70px; resize: vertical; }
     .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -138,7 +142,7 @@
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 14px;
     }
-    .book-card, .session-item {
+    .book-card, .session-item, .post-card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -196,6 +200,36 @@
       color: var(--accent-2);
       width: fit-content;
     }
+    .badge-spoiler {
+      background: #F6E6E8;
+      color: #6E2C36;
+      font-weight: 600;
+    }
+    .spoiler-box {
+      position: relative;
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .spoiler-blur {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .spoiler-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(250, 247, 242, 0.72);
+      border-radius: 8px;
+      text-align: center;
+      padding: 10px;
+    }
     .timer-display {
       font-family: "Cormorant Garamond", serif;
       font-size: 3.4rem;
@@ -210,6 +244,14 @@
       border-radius: 8px;
       margin-top: 10px;
       font-size: 0.92rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
     }
     @media (max-width: 780px) {
       .layout { grid-template-columns: 1fr; }
@@ -228,7 +270,7 @@
         <button class="nav-btn" data-view="planner">Planner &amp; Cronômetro</button>
         <button class="nav-btn" data-view="scrapbook">Diário &amp; Scrapbook</button>
         <button class="nav-btn" data-view="explore">Explorar (Open Library)</button>
-        <button class="nav-btn" disabled title="Fase futura">Booktalk (Em breve)</button>
+        <button class="nav-btn" data-view="booktalk">Booktalk</button>
         <button class="nav-btn" disabled title="Fase futura">IA (Em breve)</button>
       </nav>
       <button id="logoutBtn" class="secondary hidden" type="button">Encerrar sessão</button>
@@ -528,6 +570,57 @@
             <div id="exploreGrid" class="books-grid"></div>
           </div>
         </div>
+
+        <div id="view-booktalk" class="hidden">
+          <div class="card">
+            <h2>Booktalk — Resenhas &amp; Teorias</h2>
+            <p class="status">Espaço privado para escrever resenhas, impressões e teorias com proteção contra spoilers.</p>
+            <form id="booktalkForm">
+              <div class="grid-2">
+                <div>
+                  <label for="btBookSelect">Livro</label>
+                  <select id="btBookSelect"></select>
+                </div>
+                <div>
+                  <label for="btRatingSelect">Nota</label>
+                  <select id="btRatingSelect">
+                    <option value="5">★★★★★ (5/5)</option>
+                    <option value="4">★★★★☆ (4/5)</option>
+                    <option value="3">★★★☆☆ (3/5)</option>
+                    <option value="2">★★☆☆☆ (2/5)</option>
+                    <option value="1">★☆☆☆☆ (1/5)</option>
+                  </select>
+                </div>
+              </div>
+              <label for="btTitleInput">Título do post *</label>
+              <input id="btTitleInput" required placeholder="Ex.: Minha teoria sobre o final do capítulo 10" />
+              <label for="btTextInput">Resenha, comentário ou teoria *</label>
+              <textarea id="btTextInput" required placeholder="Escreva aqui o que você achou..."></textarea>
+              <div class="check-row">
+                <input id="btSpoilerCheck" type="checkbox" />
+                <label for="btSpoilerCheck" style="margin:0; color:var(--text); cursor:pointer;">Este post contém spoiler</label>
+              </div>
+              <div id="btSpoilerWhereWrap" class="hidden">
+                <label for="btSpoilerWhereInput">A partir de qual capítulo ou página? (opcional)</label>
+                <input id="btSpoilerWhereInput" placeholder="Ex.: Capítulo 12 / Página 240" />
+              </div>
+              <div class="row">
+                <button class="primary" type="submit">Publicar no Booktalk</button>
+              </div>
+              <div id="btStatus" class="status"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Feed do Booktalk</h2>
+            <div id="btFilters" class="filters">
+              <button class="chip active" data-bt-filter="Todos">Todos</button>
+              <button class="chip" data-bt-filter="Sem spoiler">Sem spoiler</button>
+              <button class="chip" data-bt-filter="Com spoiler">Com spoiler</button>
+            </div>
+            <div id="btFeed" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -571,11 +664,14 @@
     let unsubscribeBooks = null;
     let unsubscribeSessions = null;
     let unsubscribeScrap = null;
+    let unsubscribeBooktalk = null;
     let allBooks = [];
     let allSessions = [];
     let allScrap = [];
+    let allPosts = [];
     let exploreResults = [];
     let currentFilter = "Todos";
+    let btFilter = "Todos";
 
     let timerSeconds = 0;
     let timerInterval = null;
@@ -600,6 +696,7 @@
     const timerBookSelect = document.getElementById("timerBookSelect");
     const sessionBookSelect = document.getElementById("sessionBookSelect");
     const scrapBookSelect = document.getElementById("scrapBookSelect");
+    const btBookSelect = document.getElementById("btBookSelect");
     const goalMinutesInput = document.getElementById("goalMinutesInput");
     const timerDisplay = document.getElementById("timerDisplay");
     const timerMetaHint = document.getElementById("timerMetaHint");
@@ -618,7 +715,13 @@
     const exploreStatus = document.getElementById("exploreStatus");
     const exploreGrid = document.getElementById("exploreGrid");
 
-    const VIEWS = ["home", "library", "planner", "scrapbook", "explore"];
+    const btForm = document.getElementById("booktalkForm");
+    const btSpoilerCheck = document.getElementById("btSpoilerCheck");
+    const btSpoilerWhereWrap = document.getElementById("btSpoilerWhereWrap");
+    const btStatus = document.getElementById("btStatus");
+    const btFeed = document.getElementById("btFeed");
+
+    const VIEWS = ["home", "library", "planner", "scrapbook", "explore", "booktalk"];
     sessionDateInput.value = new Date().toISOString().slice(0, 10);
 
     document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
@@ -641,6 +744,19 @@
       });
     });
 
+    document.querySelectorAll("#btFilters .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#btFilters .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        btFilter = chip.dataset.btFilter;
+        renderBooktalk();
+      });
+    });
+
+    btSpoilerCheck.addEventListener("change", () => {
+      btSpoilerWhereWrap.classList.toggle("hidden", !btSpoilerCheck.checked);
+    });
+
     function escapeHtml(text = "") {
       return String(text)
         .replaceAll("&", "&amp;")
@@ -661,11 +777,13 @@
         : `<option value="">Cadastre um livro primeiro</option>`;
       timerBookSelect.innerHTML = options;
       sessionBookSelect.innerHTML = options;
-      scrapBookSelect.innerHTML = `<option value="">Sem vínculo específico</option>` + (
+      const optionalBooks = `<option value="">Sem vínculo específico</option>` + (
         allBooks.length
           ? allBooks.map((b) => `<option value="${b.id}">${escapeHtml(b.title)}</option>`).join("")
           : ""
       );
+      scrapBookSelect.innerHTML = optionalBooks;
+      btBookSelect.innerHTML = optionalBooks;
       syncStartPageFromSelectedBook();
     }
 
@@ -828,6 +946,104 @@
         scrapStatus.textContent = "Registro salvo no scrapbook.";
       } catch (err) {
         scrapStatus.textContent = `Erro ao salvar: ${err.code || err.message}`;
+      }
+    });
+
+    function renderBooktalk() {
+      let filtered = allPosts;
+      if (btFilter === "Sem spoiler") filtered = allPosts.filter((p) => !p.hasSpoiler);
+      else if (btFilter === "Com spoiler") filtered = allPosts.filter((p) => Boolean(p.hasSpoiler));
+
+      if (!filtered.length) {
+        btFeed.innerHTML = `<p class="status">Nenhum post neste filtro ainda. Escreva sua primeira resenha acima!</p>`;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => {
+        const ta = a.criadoEm?.seconds || 0;
+        const tb = b.criadoEm?.seconds || 0;
+        return tb - ta;
+      });
+
+      btFeed.innerHTML = sorted.map((post) => {
+        const stars = "★".repeat(Math.max(1, Math.min(5, Number(post.rating || 5)))) +
+          "☆".repeat(Math.max(0, 5 - Math.max(1, Math.min(5, Number(post.rating || 5)))));
+        const spoilerLabel = post.spoilerWhere ? `Spoiler: ${escapeHtml(post.spoilerWhere)}` : "Contém spoiler";
+
+        const bodyHtml = post.hasSpoiler
+          ? `
+            <div class="spoiler-box">
+              <div class="spoiler-blur" data-spoiler-text="${post.id}">${escapeHtml(post.text || "")}</div>
+              <div class="spoiler-overlay" data-spoiler-overlay="${post.id}">
+                <span class="badge badge-spoiler">${spoilerLabel}</span>
+                <button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button>
+              </div>
+            </div>
+          `
+          : `<div class="status" style="margin:0; color:var(--text); white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
+
+        return `
+          <article class="post-card">
+            <div class="row" style="margin-top:0; justify-content:space-between;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${post.bookTitle ? `<span class="badge">${escapeHtml(post.bookTitle)}</span>` : ""}
+                <span class="badge" style="color:var(--accent);">${stars}</span>
+                ${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}
+              </div>
+              <button class="danger" type="button" data-bt-del="${post.id}">Excluir</button>
+            </div>
+            <h3>${escapeHtml(post.title || "Sem título")}</h3>
+            ${bodyHtml}
+          </article>
+        `;
+      }).join("");
+
+      btFeed.querySelectorAll("[data-reveal-spoiler]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.revealSpoiler;
+          const textEl = btFeed.querySelector(`[data-spoiler-text="${id}"]`);
+          const overlayEl = btFeed.querySelector(`[data-spoiler-overlay="${id}"]`);
+          if (textEl) textEl.classList.remove("spoiler-blur");
+          if (overlayEl) overlayEl.classList.add("hidden");
+        });
+      });
+
+      btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          if (!window.confirm("Excluir este post do Booktalk?")) return;
+          try {
+            await deleteDoc(doc(db, "usuarios", currentUser.uid, "booktalk", btn.dataset.btDel));
+            btStatus.textContent = "Post removido.";
+          } catch (err) {
+            btStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
+          }
+        });
+      });
+    }
+
+    btForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const selectedBook = allBooks.find((b) => b.id === btBookSelect.value);
+      const payload = {
+        bookId: selectedBook ? selectedBook.id : null,
+        bookTitle: selectedBook ? selectedBook.title : "",
+        rating: Number(document.getElementById("btRatingSelect").value || 5),
+        title: document.getElementById("btTitleInput").value.trim(),
+        text: document.getElementById("btTextInput").value.trim(),
+        hasSpoiler: Boolean(btSpoilerCheck.checked),
+        spoilerWhere: btSpoilerCheck.checked ? document.getElementById("btSpoilerWhereInput").value.trim() : "",
+        criadoEm: serverTimestamp()
+      };
+      btStatus.textContent = "Publicando no Booktalk...";
+      try {
+        await addDoc(collection(db, "usuarios", currentUser.uid, "booktalk"), payload);
+        btForm.reset();
+        btSpoilerWhereWrap.classList.add("hidden");
+        btStatus.textContent = "Post publicado no Booktalk!";
+      } catch (err) {
+        btStatus.textContent = `Erro ao publicar: ${err.code || err.message}`;
       }
     });
 
@@ -1166,9 +1382,11 @@
       if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
       if (unsubscribeSessions) { unsubscribeSessions(); unsubscribeSessions = null; }
       if (unsubscribeScrap) { unsubscribeScrap(); unsubscribeScrap = null; }
+      if (unsubscribeBooktalk) { unsubscribeBooktalk(); unsubscribeBooktalk = null; }
       allBooks = [];
       allSessions = [];
       allScrap = [];
+      allPosts = [];
       currentUser = user;
 
       if (!user) {
@@ -1226,6 +1444,15 @@
           renderScrap();
         },
         (err) => { scrapStatus.textContent = `Erro ao carregar scrapbook: ${err.code || err.message}`; }
+      );
+
+      unsubscribeBooktalk = onSnapshot(
+        collection(db, "usuarios", user.uid, "booktalk"),
+        (snapshot) => {
+          allPosts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderBooktalk();
+        },
+        (err) => { btStatus.textContent = `Erro ao carregar Booktalk: ${err.code || err.message}`; }
       );
     });
   </script>
