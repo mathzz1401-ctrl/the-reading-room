@@ -64,7 +64,7 @@
     }
     main {
       padding: 32px;
-      max-width: 1040px;
+      max-width: 1080px;
     }
     .card {
       background: var(--surface);
@@ -72,6 +72,51 @@
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 16px;
+    }
+    .home-hero {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .spotlight-card {
+      background: linear-gradient(160deg, #6E2C36 0%, #4A1B22 100%);
+      color: #FAF7F2;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spotlight-cover {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.12);
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cal-day {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .cal-day.has-session {
+      background: #F6E6E8;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .cal-day.today {
+      outline: 2px solid var(--accent-2);
     }
     h1, h2, h3 {
       font-family: "Cormorant Garamond", serif;
@@ -88,10 +133,7 @@
       color: var(--text);
       font-family: "Inter", sans-serif;
     }
-    input[type="checkbox"] {
-      width: auto;
-      margin-top: 0;
-    }
+    input[type="checkbox"] { width: auto; margin-top: 0; }
     textarea { min-height: 70px; resize: vertical; }
     .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -132,16 +174,8 @@
       cursor: pointer;
       font-size: 0.85rem;
     }
-    .chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .books-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 14px;
-    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
     .book-card, .session-item, .post-card {
       background: #fff;
       border: 1px solid var(--border);
@@ -160,103 +194,34 @@
       gap: 10px;
       box-shadow: 0 2px 8px rgba(44, 34, 30, 0.04);
     }
-    .scrap-card img {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
+    .scrap-card img { width: 100%; height: 170px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .cover-box {
-      width: 100%;
-      height: 170px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      color: var(--muted);
-      font-size: 0.85rem;
-      text-align: center;
-      padding: 8px;
+      width: 100%; height: 170px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; color: var(--muted); font-size: 0.85rem; text-align: center; padding: 8px;
     }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; }
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--surface);
-      border-radius: 999px;
-      overflow: hidden;
-    }
+    .progress-bar { width: 100%; height: 8px; background: var(--surface); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--accent); }
     .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--accent-2);
-      width: fit-content;
+      display: inline-block; font-size: 0.78rem; padding: 3px 8px; border-radius: 999px;
+      background: var(--surface); color: var(--accent-2); width: fit-content;
     }
-    .badge-spoiler {
-      background: #F6E6E8;
-      color: #6E2C36;
-      font-weight: 600;
-    }
-    .spoiler-box {
-      position: relative;
-      background: var(--bg);
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 12px;
-    }
-    .spoiler-blur {
-      filter: blur(6px);
-      user-select: none;
-      pointer-events: none;
-    }
+    .badge-spoiler { background: #F6E6E8; color: #6E2C36; font-weight: 600; }
+    .spoiler-box { position: relative; background: var(--bg); border: 1px dashed var(--accent); border-radius: 8px; padding: 12px; }
+    .spoiler-blur { filter: blur(6px); user-select: none; pointer-events: none; }
     .spoiler-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: rgba(250, 247, 242, 0.72);
-      border-radius: 8px;
-      text-align: center;
-      padding: 10px;
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 6px; background: rgba(250, 247, 242, 0.72); border-radius: 8px;
+      text-align: center; padding: 10px;
     }
-    .timer-display {
-      font-family: "Cormorant Garamond", serif;
-      font-size: 3.4rem;
-      font-weight: 700;
-      text-align: center;
-      margin: 12px 0 4px;
-    }
-    .goal-alert {
-      background: #fff;
-      border-left: 4px solid var(--accent);
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-top: 10px;
-      font-size: 0.92rem;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-    @media (max-width: 780px) {
+    .timer-display { font-family: "Cormorant Garamond", serif; font-size: 3.4rem; font-weight: 700; text-align: center; margin: 12px 0 4px; }
+    .goal-alert { background: #fff; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 0.92rem; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.92rem; color: var(--text); }
+    @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
       aside { border-right: none; border-bottom: 1px solid var(--border); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .home-hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -292,37 +257,77 @@
       </section>
 
       <section id="appViews" class="hidden">
-        <div id="view-home" class="card">
-          <h1>Bem-vindo de volta</h1>
-          <p id="userBadge" class="status"></p>
-          <p id="docCheck" class="status">Verificando perfil no Firestore...</p>
-          <div class="grid-3" style="margin-top: 14px;">
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Livros cadastrados</div>
-              <h2 id="statTotalBooks" style="margin-top:4px;">0</h2>
+        <div id="view-home">
+          <div class="home-hero">
+            <div class="card" style="margin:0;">
+              <h1>Bem-vindo de volta</h1>
+              <p id="userBadge" class="status"></p>
+              <p id="docCheck" class="status">Verificando perfil no Firestore...</p>
+              <div class="row" style="margin-top:12px;">
+                <input id="weatherCityInput" value="Divinópolis" aria-label="Cidade para clima" style="max-width:240px;" />
+                <button id="refreshWeatherBtn" class="secondary" type="button">Atualizar clima</button>
+              </div>
+              <div id="weatherBox" class="goal-alert">Carregando clima...</div>
             </div>
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Lendo agora</div>
-              <h2 id="statReadingBooks" style="margin-top:4px;">0</h2>
+
+            <aside class="spotlight-card">
+              <div style="font-size:0.8rem; opacity:0.85;">LEITURA ATUAL</div>
+              <img id="spotlightCover" class="spotlight-cover" src="" alt="Capa do livro em leitura" />
+              <h3 id="spotlightTitle" style="color:#FAF7F2; margin:0;">Nenhum livro em leitura</h3>
+              <div id="spotlightAuthor" style="font-size:0.9rem; opacity:0.9;">Marque um livro como "Lendo"</div>
+              <button id="spotlightGoBtn" class="secondary" style="color:#FAF7F2; border-color:#FAF7F2; width:fit-content;" type="button">Ir para Biblioteca</button>
+            </aside>
+          </div>
+
+          <div class="card">
+            <div class="grid-3">
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Livros cadastrados</div>
+                <h2 id="statTotalBooks" style="margin-top:4px;">0</h2>
+              </div>
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Lendo agora</div>
+                <h2 id="statReadingBooks" style="margin-top:4px;">0</h2>
+              </div>
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Concluídos</div>
+                <h2 id="statFinishedBooks" style="margin-top:4px;">0</h2>
+              </div>
             </div>
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Concluídos</div>
-              <h2 id="statFinishedBooks" style="margin-top:4px;">0</h2>
+            <div class="grid-3" style="margin-top: 12px;">
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Tempo total lido</div>
+                <h2 id="statTotalTime" style="margin-top:4px;">0 min</h2>
+              </div>
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Páginas por hora</div>
+                <h2 id="statPagesPerHour" style="margin-top:4px;">0</h2>
+              </div>
+              <div class="card" style="background:#fff; margin:0;">
+                <div class="status" style="margin:0;">Tempo médio / pág.</div>
+                <h2 id="statAvgPerPage" style="margin-top:4px;">—</h2>
+              </div>
             </div>
           </div>
-          <div class="grid-3" style="margin-top: 12px;">
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Tempo total lido</div>
-              <h2 id="statTotalTime" style="margin-top:4px;">0 min</h2>
+
+          <div class="card">
+            <div class="row" style="margin-top:0; justify-content:space-between;">
+              <h2 id="calendarTitle" style="margin:0;">Calendário de leitura</h2>
+              <div class="row" style="margin:0;">
+                <button id="prevMonthBtn" class="secondary" type="button">← Mês anterior</button>
+                <button id="nextMonthBtn" class="secondary" type="button">Próximo mês →</button>
+              </div>
             </div>
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Páginas por hora</div>
-              <h2 id="statPagesPerHour" style="margin-top:4px;">0</h2>
+            <div class="calendar-grid" style="margin-top:14px;">
+              <div class="status" style="text-align:center; margin:0;">Dom</div>
+              <div class="status" style="text-align:center; margin:0;">Seg</div>
+              <div class="status" style="text-align:center; margin:0;">Ter</div>
+              <div class="status" style="text-align:center; margin:0;">Qua</div>
+              <div class="status" style="text-align:center; margin:0;">Qui</div>
+              <div class="status" style="text-align:center; margin:0;">Sex</div>
+              <div class="status" style="text-align:center; margin:0;">Sáb</div>
             </div>
-            <div class="card" style="background:#fff; margin:0;">
-              <div class="status" style="margin:0;">Tempo médio / pág.</div>
-              <h2 id="statAvgPerPage" style="margin-top:4px;">—</h2>
-            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
           </div>
         </div>
 
@@ -332,14 +337,8 @@
             <form id="bookForm">
               <input type="hidden" id="bookIdInput" />
               <div class="grid-2">
-                <div>
-                  <label for="titleInput">Título *</label>
-                  <input id="titleInput" required />
-                </div>
-                <div>
-                  <label for="authorInput">Autor *</label>
-                  <input id="authorInput" required />
-                </div>
+                <div><label for="titleInput">Título *</label><input id="titleInput" required /></div>
+                <div><label for="authorInput">Autor *</label><input id="authorInput" required /></div>
               </div>
               <div class="grid-3">
                 <div>
@@ -354,24 +353,12 @@
                     <option value="Lista de desejos">Lista de desejos</option>
                   </select>
                 </div>
-                <div>
-                  <label for="pagesTotalInput">Páginas totais</label>
-                  <input id="pagesTotalInput" type="number" min="0" value="0" />
-                </div>
-                <div>
-                  <label for="pagesReadInput">Página atual</label>
-                  <input id="pagesReadInput" type="number" min="0" value="0" />
-                </div>
+                <div><label for="pagesTotalInput">Páginas totais</label><input id="pagesTotalInput" type="number" min="0" value="0" /></div>
+                <div><label for="pagesReadInput">Página atual</label><input id="pagesReadInput" type="number" min="0" value="0" /></div>
               </div>
               <div class="grid-2">
-                <div>
-                  <label for="genreInput">Gênero</label>
-                  <input id="genreInput" placeholder="Ex.: Fantasia, Romance..." />
-                </div>
-                <div>
-                  <label for="coverUrlInput">Link da capa (opcional)</label>
-                  <input id="coverUrlInput" type="url" placeholder="https://..." />
-                </div>
+                <div><label for="genreInput">Gênero</label><input id="genreInput" placeholder="Ex.: Fantasia, Romance..." /></div>
+                <div><label for="coverUrlInput">Link da capa (opcional)</label><input id="coverUrlInput" type="url" placeholder="https://..." /></div>
               </div>
               <label for="notesInput">Sinopse ou observação</label>
               <textarea id="notesInput"></textarea>
@@ -382,7 +369,6 @@
               <div id="bookStatus" class="status"></div>
             </form>
           </div>
-
           <div class="card">
             <h2>Minha estante</h2>
             <div id="statusFilters" class="filters">
@@ -403,20 +389,12 @@
           <div class="card">
             <h2>Cronômetro de leitura</h2>
             <div class="grid-2">
-              <div>
-                <label for="timerBookSelect">Livro da sessão</label>
-                <select id="timerBookSelect"></select>
-              </div>
-              <div>
-                <label for="goalMinutesInput">Meta da sessão (minutos)</label>
-                <input id="goalMinutesInput" type="number" min="1" value="20" />
-              </div>
+              <div><label for="timerBookSelect">Livro da sessão</label><select id="timerBookSelect"></select></div>
+              <div><label for="goalMinutesInput">Meta da sessão (minutos)</label><input id="goalMinutesInput" type="number" min="1" value="20" /></div>
             </div>
             <div id="timerDisplay" class="timer-display">00:00</div>
             <div id="timerMetaHint" class="status" style="text-align:center;">Meta: 20 min • Continua contando após atingir</div>
-            <div id="goalAlert" class="goal-alert hidden">
-              Meta atingida! O cronômetro continua registrando o tempo extra caso você queira ler mais.
-            </div>
+            <div id="goalAlert" class="goal-alert hidden">Meta atingida! O cronômetro continua registrando o tempo extra caso você queira ler mais.</div>
             <div class="row" style="justify-content:center;">
               <button id="startTimerBtn" class="primary" type="button">Iniciar</button>
               <button id="pauseTimerBtn" class="secondary" type="button">Pausar</button>
@@ -424,67 +402,32 @@
               <button id="finishTimerBtn" class="danger" type="button">Finalizar e registrar</button>
             </div>
           </div>
-
           <div id="sessionFormCard" class="card">
             <h2>Registro de sessão &amp; Relatório pós-leitura</h2>
             <form id="sessionForm">
               <div class="grid-3">
-                <div>
-                  <label for="sessionBookSelect">Livro</label>
-                  <select id="sessionBookSelect" required></select>
-                </div>
-                <div>
-                  <label for="startPageInput">Página inicial</label>
-                  <input id="startPageInput" type="number" min="0" value="0" />
-                </div>
-                <div>
-                  <label for="endPageInput">Página final</label>
-                  <input id="endPageInput" type="number" min="0" value="0" />
-                </div>
+                <div><label for="sessionBookSelect">Livro</label><select id="sessionBookSelect" required></select></div>
+                <div><label for="startPageInput">Página inicial</label><input id="startPageInput" type="number" min="0" value="0" /></div>
+                <div><label for="endPageInput">Página final</label><input id="endPageInput" type="number" min="0" value="0" /></div>
               </div>
               <div class="grid-2">
-                <div>
-                  <label for="durationMinutesInput">Duração (minutos)</label>
-                  <input id="durationMinutesInput" type="number" min="0" step="0.1" value="0" />
-                </div>
-                <div>
-                  <label for="sessionDateInput">Data</label>
-                  <input id="sessionDateInput" type="date" required />
-                </div>
+                <div><label for="durationMinutesInput">Duração (minutos)</label><input id="durationMinutesInput" type="number" min="0" step="0.1" value="0" /></div>
+                <div><label for="sessionDateInput">Data</label><input id="sessionDateInput" type="date" required /></div>
               </div>
-              <label for="reviewOpinionInput">O que achei da leitura?</label>
-              <textarea id="reviewOpinionInput"></textarea>
+              <label for="reviewOpinionInput">O que achei da leitura?</label><textarea id="reviewOpinionInput"></textarea>
               <div class="grid-2">
-                <div>
-                  <label for="reviewHighlightInput">Algum acontecimento chamou atenção?</label>
-                  <textarea id="reviewHighlightInput"></textarea>
-                </div>
-                <div>
-                  <label for="reviewReactionInput">Tive alguma reação?</label>
-                  <textarea id="reviewReactionInput"></textarea>
-                </div>
+                <div><label for="reviewHighlightInput">Algum acontecimento chamou atenção?</label><textarea id="reviewHighlightInput"></textarea></div>
+                <div><label for="reviewReactionInput">Tive alguma reação?</label><textarea id="reviewReactionInput"></textarea></div>
               </div>
               <div class="grid-2">
-                <div>
-                  <label for="reviewQuoteInput">Frase marcante (opcional)</label>
-                  <input id="reviewQuoteInput" />
-                </div>
-                <div>
-                  <label for="reviewNoteInput">Anotação extra (opcional)</label>
-                  <input id="reviewNoteInput" />
-                </div>
+                <div><label for="reviewQuoteInput">Frase marcante (opcional)</label><input id="reviewQuoteInput" /></div>
+                <div><label for="reviewNoteInput">Anotação extra (opcional)</label><input id="reviewNoteInput" /></div>
               </div>
-              <div class="row">
-                <button class="primary" type="submit">Salvar sessão e atualizar livro</button>
-              </div>
+              <div class="row"><button class="primary" type="submit">Salvar sessão e atualizar livro</button></div>
               <div id="sessionStatus" class="status"></div>
             </form>
           </div>
-
-          <div class="card">
-            <h2>Histórico de sessões</h2>
-            <div id="sessionsList" class="books-grid"></div>
-          </div>
+          <div class="card"><h2>Histórico de sessões</h2><div id="sessionsList" class="books-grid"></div></div>
         </div>
 
         <div id="view-scrapbook" class="hidden">
@@ -492,125 +435,53 @@
             <h2>Novo registro no Diário &amp; Scrapbook</h2>
             <form id="scrapForm">
               <div class="grid-2">
-                <div>
-                  <label for="scrapTitleInput">Título ou frase-chave *</label>
-                  <input id="scrapTitleInput" required placeholder="Ex.: Chegada a Hogwarts" />
-                </div>
-                <div>
-                  <label for="scrapBookSelect">Vincular a um livro (opcional)</label>
-                  <select id="scrapBookSelect"></select>
-                </div>
+                <div><label for="scrapTitleInput">Título ou frase-chave *</label><input id="scrapTitleInput" required /></div>
+                <div><label for="scrapBookSelect">Vincular a um livro (opcional)</label><select id="scrapBookSelect"></select></div>
               </div>
               <div class="grid-2">
-                <div>
-                  <label for="scrapPaperSelect">Tom do papel</label>
-                  <select id="scrapPaperSelect">
-                    <option value="#FFFDF9">Marfim claro</option>
-                    <option value="#F2ECE1">Bege editorial</option>
-                    <option value="#E8D8C3">Pergaminho</option>
-                    <option value="#F6E6E8">Vinho suave</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="scrapImageInput">Link de foto/ilustração (opcional)</label>
-                  <input id="scrapImageInput" type="url" placeholder="https://..." />
-                </div>
+                <div><label for="scrapPaperSelect">Tom do papel</label><select id="scrapPaperSelect"><option value="#FFFDF9">Marfim claro</option><option value="#F2ECE1">Bege editorial</option><option value="#E8D8C3">Pergaminho</option><option value="#F6E6E8">Vinho suave</option></select></div>
+                <div><label for="scrapImageInput">Link de foto/ilustração (opcional)</label><input id="scrapImageInput" type="url" /></div>
               </div>
-              <label for="scrapTextInput">Anotação, citação ou memória *</label>
-              <textarea id="scrapTextInput" required></textarea>
-              <div class="row">
-                <button class="primary" type="submit">Salvar no scrapbook</button>
-              </div>
+              <label for="scrapTextInput">Anotação, citação ou memória *</label><textarea id="scrapTextInput" required></textarea>
+              <div class="row"><button class="primary" type="submit">Salvar no scrapbook</button></div>
               <div id="scrapStatus" class="status"></div>
             </form>
           </div>
-
-          <div class="card">
-            <h2>Meu mural literário</h2>
-            <div id="scrapGrid" class="books-grid"></div>
-          </div>
+          <div class="card"><h2>Meu mural literário</h2><div id="scrapGrid" class="books-grid"></div></div>
         </div>
 
         <div id="view-explore" class="hidden">
           <div class="card">
             <h2>Explorar — Open Library + Google Books</h2>
-            <p class="status">Busque por título, autor ou ISBN. Quando a Open Library não achar (comum em ISBN ou edições em português), o sistema tenta o Google Books automaticamente.</p>
             <form id="exploreForm">
               <div class="grid-3">
-                <div>
-                  <label for="exploreQueryInput">Título, autor ou ISBN</label>
-                  <input id="exploreQueryInput" required placeholder="Ex.: Harry Potter, Dom Casmurro, 9788532530783" />
-                </div>
-                <div>
-                  <label for="exploreModeSelect">Buscar por</label>
-                  <select id="exploreModeSelect">
-                    <option value="q">Geral (título / autor / ISBN)</option>
-                    <option value="title">Título</option>
-                    <option value="author">Autor</option>
-                    <option value="isbn">ISBN</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="exploreLangSelect">Idioma</label>
-                  <select id="exploreLangSelect">
-                    <option value="por" selected>Preferir Português</option>
-                    <option value="all">Qualquer idioma</option>
-                  </select>
-                </div>
+                <div><label for="exploreQueryInput">Título, autor ou ISBN</label><input id="exploreQueryInput" required /></div>
+                <div><label for="exploreModeSelect">Buscar por</label><select id="exploreModeSelect"><option value="q">Geral</option><option value="title">Título</option><option value="author">Autor</option><option value="isbn">ISBN</option></select></div>
+                <div><label for="exploreLangSelect">Idioma</label><select id="exploreLangSelect"><option value="por" selected>Preferir Português</option><option value="all">Qualquer idioma</option></select></div>
               </div>
-              <div class="row">
-                <button class="primary" type="submit">Buscar livros</button>
-              </div>
+              <div class="row"><button class="primary" type="submit">Buscar livros</button></div>
               <div id="exploreStatus" class="status"></div>
             </form>
           </div>
-
-          <div class="card">
-            <h2>Resultados</h2>
-            <div id="exploreGrid" class="books-grid"></div>
-          </div>
+          <div class="card"><h2>Resultados</h2><div id="exploreGrid" class="books-grid"></div></div>
         </div>
 
         <div id="view-booktalk" class="hidden">
           <div class="card">
             <h2>Booktalk — Resenhas &amp; Teorias</h2>
-            <p class="status">Espaço privado para escrever resenhas, impressões e teorias com proteção contra spoilers.</p>
             <form id="booktalkForm">
               <div class="grid-2">
-                <div>
-                  <label for="btBookSelect">Livro</label>
-                  <select id="btBookSelect"></select>
-                </div>
-                <div>
-                  <label for="btRatingSelect">Nota</label>
-                  <select id="btRatingSelect">
-                    <option value="5">★★★★★ (5/5)</option>
-                    <option value="4">★★★★☆ (4/5)</option>
-                    <option value="3">★★★☆☆ (3/5)</option>
-                    <option value="2">★★☆☆☆ (2/5)</option>
-                    <option value="1">★☆☆☆☆ (1/5)</option>
-                  </select>
-                </div>
+                <div><label for="btBookSelect">Livro</label><select id="btBookSelect"></select></div>
+                <div><label for="btRatingSelect">Nota</label><select id="btRatingSelect"><option value="5">★★★★★ (5/5)</option><option value="4">★★★★☆ (4/5)</option><option value="3">★★★☆☆ (3/5)</option><option value="2">★★☆☆☆ (2/5)</option><option value="1">★☆☆☆☆ (1/5)</option></select></div>
               </div>
-              <label for="btTitleInput">Título do post *</label>
-              <input id="btTitleInput" required placeholder="Ex.: Minha teoria sobre o final do capítulo 10" />
-              <label for="btTextInput">Resenha, comentário ou teoria *</label>
-              <textarea id="btTextInput" required placeholder="Escreva aqui o que você achou..."></textarea>
-              <div class="check-row">
-                <input id="btSpoilerCheck" type="checkbox" />
-                <label for="btSpoilerCheck" style="margin:0; color:var(--text); cursor:pointer;">Este post contém spoiler</label>
-              </div>
-              <div id="btSpoilerWhereWrap" class="hidden">
-                <label for="btSpoilerWhereInput">A partir de qual capítulo ou página? (opcional)</label>
-                <input id="btSpoilerWhereInput" placeholder="Ex.: Capítulo 12 / Página 240" />
-              </div>
-              <div class="row">
-                <button class="primary" type="submit">Publicar no Booktalk</button>
-              </div>
+              <label for="btTitleInput">Título do post *</label><input id="btTitleInput" required />
+              <label for="btTextInput">Resenha, comentário ou teoria *</label><textarea id="btTextInput" required></textarea>
+              <div class="check-row"><input id="btSpoilerCheck" type="checkbox" /><label for="btSpoilerCheck" style="margin:0;color:var(--text);">Este post contém spoiler</label></div>
+              <div id="btSpoilerWhereWrap" class="hidden"><label for="btSpoilerWhereInput">Capítulo ou página</label><input id="btSpoilerWhereInput" /></div>
+              <div class="row"><button class="primary" type="submit">Publicar no Booktalk</button></div>
               <div id="btStatus" class="status"></div>
             </form>
           </div>
-
           <div class="card">
             <h2>Feed do Booktalk</h2>
             <div id="btFilters" class="filters">
@@ -624,8 +495,7 @@
       </section>
     </main>
   </div>
-
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
       getAuth,
@@ -661,21 +531,13 @@
     const db = getFirestore(app);
 
     let currentUser = null;
-    let unsubscribeBooks = null;
-    let unsubscribeSessions = null;
-    let unsubscribeScrap = null;
-    let unsubscribeBooktalk = null;
-    let allBooks = [];
-    let allSessions = [];
-    let allScrap = [];
-    let allPosts = [];
-    let exploreResults = [];
-    let currentFilter = "Todos";
-    let btFilter = "Todos";
+    let unsubBooks = null, unsubSessions = null, unsubScrap = null, unsubBooktalk = null;
+    let allBooks = [], allSessions = [], allScrap = [], allPosts = [], exploreResults = [];
+    let currentFilter = "Todos", btFilter = "Todos";
+    let calendarCursor = new Date();
+    calendarCursor.setDate(1);
 
-    let timerSeconds = 0;
-    let timerInterval = null;
-    let goalReachedNotified = false;
+    let timerSeconds = 0, timerInterval = null, goalReachedNotified = false;
 
     const authCard = document.getElementById("authCard");
     const appViews = document.getElementById("appViews");
@@ -685,6 +547,11 @@
     const passwordInput = document.getElementById("passwordInput");
     const userBadge = document.getElementById("userBadge");
     const docCheck = document.getElementById("docCheck");
+
+    const weatherCityInput = document.getElementById("weatherCityInput");
+    const weatherBox = document.getElementById("weatherBox");
+    const calendarTitle = document.getElementById("calendarTitle");
+    const calendarGrid = document.getElementById("calendarGrid");
 
     const bookForm = document.getElementById("bookForm");
     const bookFormTitle = document.getElementById("bookFormTitle");
@@ -724,16 +591,19 @@
     const VIEWS = ["home", "library", "planner", "scrapbook", "explore", "booktalk"];
     sessionDateInput.value = new Date().toISOString().slice(0, 10);
 
-    document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn[data-view]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.view;
-        VIEWS.forEach((name) => {
-          document.getElementById(`view-${name}`).classList.toggle("hidden", name !== target);
-        });
+    function goToView(target) {
+      document.querySelectorAll(".nav-btn[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === target);
       });
+      VIEWS.forEach((name) => {
+        document.getElementById(`view-${name}`).classList.toggle("hidden", name !== target);
+      });
+    }
+
+    document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => goToView(btn.dataset.view));
     });
+    document.getElementById("spotlightGoBtn").addEventListener("click", () => goToView("library"));
 
     document.querySelectorAll("#statusFilters .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -759,10 +629,8 @@
 
     function escapeHtml(text = "") {
       return String(text)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     function formatClock(sec) {
@@ -771,6 +639,70 @@
       return `${m}:${s}`;
     }
 
+    function describeWeather(code) {
+      if (code === 0) return "Céu limpo";
+      if ([1, 2, 3].includes(code)) return "Parcialmente nublado";
+      if ([45, 48].includes(code)) return "Neblina";
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return "Chuva";
+      if ([95, 96, 99].includes(code)) return "Trovoada";
+      return "Tempo variado";
+    }
+
+    async function loadWeather() {
+      const city = (weatherCityInput.value || "Divinópolis").trim();
+      weatherBox.textContent = `Buscando clima para ${city}...`;
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pt`);
+        const geoData = await geoRes.json();
+        const place = geoData?.results?.[0];
+        if (!place) {
+          weatherBox.textContent = `Não encontrei "${city}". Tente outro nome de cidade.`;
+          return;
+        }
+        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,weather_code`);
+        const wData = await wRes.json();
+        const cur = wData?.current;
+        if (!cur) throw new Error("Sem dados atuais");
+        weatherBox.textContent = `${place.name}: ${Math.round(cur.temperature_2m)}°C • ${describeWeather(cur.weather_code)} — bom clima para ler.`;
+      } catch {
+        weatherBox.textContent = "Clima indisponível no momento (sem conexão com o serviço).";
+      }
+    }
+
+    document.getElementById("refreshWeatherBtn").addEventListener("click", loadWeather);
+
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const sessionDates = new Set(allSessions.map((s) => String(s.date || "").slice(0, 10)));
+      const label = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(calendarCursor);
+      calendarTitle.textContent = `Calendário de leitura — ${label}`;
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(`<div></div>`);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const classes = ["cal-day"];
+        if (sessionDates.has(iso)) classes.push("has-session");
+        if (iso === todayIso) classes.push("today");
+        cells.push(`<div class="${classes.join(" ")}" title="${sessionDates.has(iso) ? "Teve leitura" : "Sem sessão"}">${d}</div>`);
+      }
+      calendarGrid.innerHTML = cells.join("");
+    }
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      calendarCursor.setMonth(calendarCursor.getMonth() - 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      calendarCursor.setMonth(calendarCursor.getMonth() + 1);
+      renderCalendar();
+    });
+
     function syncBookSelects() {
       const options = allBooks.length
         ? allBooks.map((b) => `<option value="${b.id}">${escapeHtml(b.title)} (pág. ${Number(b.pagesRead || 0)})</option>`).join("")
@@ -778,9 +710,7 @@
       timerBookSelect.innerHTML = options;
       sessionBookSelect.innerHTML = options;
       const optionalBooks = `<option value="">Sem vínculo específico</option>` + (
-        allBooks.length
-          ? allBooks.map((b) => `<option value="${b.id}">${escapeHtml(b.title)}</option>`).join("")
-          : ""
+        allBooks.length ? allBooks.map((b) => `<option value="${b.id}">${escapeHtml(b.title)}</option>`).join("") : ""
       );
       scrapBookSelect.innerHTML = optionalBooks;
       btBookSelect.innerHTML = optionalBooks;
@@ -790,12 +720,11 @@
     function syncStartPageFromSelectedBook() {
       const book = allBooks.find((b) => b.id === sessionBookSelect.value);
       if (book) {
-        const currentPage = Number(book.pagesRead || 0);
-        document.getElementById("startPageInput").value = currentPage;
-        document.getElementById("endPageInput").value = currentPage;
+        const p = Number(book.pagesRead || 0);
+        document.getElementById("startPageInput").value = p;
+        document.getElementById("endPageInput").value = p;
       }
     }
-
     sessionBookSelect.addEventListener("change", syncStartPageFromSelectedBook);
 
     function updateTimerUI() {
@@ -807,7 +736,6 @@
         goalAlert.classList.remove("hidden");
       }
     }
-
     goalMinutesInput.addEventListener("change", updateTimerUI);
 
     document.getElementById("startTimerBtn").addEventListener("click", () => {
@@ -816,112 +744,84 @@
       goalAlert.classList.add("hidden");
       pauseTimerBtn.classList.remove("hidden");
       resumeTimerBtn.classList.add("hidden");
-      timerInterval = setInterval(() => {
-        timerSeconds += 1;
-        updateTimerUI();
-      }, 1000);
+      timerInterval = setInterval(() => { timerSeconds += 1; updateTimerUI(); }, 1000);
     });
-
     pauseTimerBtn.addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      pauseTimerBtn.classList.add("hidden");
-      resumeTimerBtn.classList.remove("hidden");
+      clearInterval(timerInterval); timerInterval = null;
+      pauseTimerBtn.classList.add("hidden"); resumeTimerBtn.classList.remove("hidden");
     });
-
     resumeTimerBtn.addEventListener("click", () => {
       if (timerInterval) return;
-      pauseTimerBtn.classList.remove("hidden");
-      resumeTimerBtn.classList.add("hidden");
-      timerInterval = setInterval(() => {
-        timerSeconds += 1;
-        updateTimerUI();
-      }, 1000);
+      pauseTimerBtn.classList.remove("hidden"); resumeTimerBtn.classList.add("hidden");
+      timerInterval = setInterval(() => { timerSeconds += 1; updateTimerUI(); }, 1000);
     });
-
     document.getElementById("finishTimerBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      clearInterval(timerInterval); timerInterval = null;
       const mins = Math.max(1, Math.round((timerSeconds / 60) * 10) / 10);
       document.getElementById("durationMinutesInput").value = timerSeconds > 0 ? mins : 0;
-      if (timerBookSelect.value) {
-        sessionBookSelect.value = timerBookSelect.value;
-        syncStartPageFromSelectedBook();
-      }
-      timerSeconds = 0;
-      goalReachedNotified = false;
-      updateTimerUI();
-      pauseTimerBtn.classList.remove("hidden");
-      resumeTimerBtn.classList.add("hidden");
+      if (timerBookSelect.value) { sessionBookSelect.value = timerBookSelect.value; syncStartPageFromSelectedBook(); }
+      timerSeconds = 0; goalReachedNotified = false; updateTimerUI();
+      pauseTimerBtn.classList.remove("hidden"); resumeTimerBtn.classList.add("hidden");
       document.getElementById("sessionFormCard").scrollIntoView({ behavior: "smooth" });
-      sessionStatus.textContent = "Tempo transferido para o registro. Preencha as páginas e o relatório pós-leitura.";
+      sessionStatus.textContent = "Tempo transferido para o registro.";
     });
 
     function updateHomeStats() {
       document.getElementById("statTotalBooks").textContent = String(allBooks.length);
-      document.getElementById("statReadingBooks").textContent = String(
-        allBooks.filter((b) => b.status === "Lendo").length
-      );
-      document.getElementById("statFinishedBooks").textContent = String(
-        allBooks.filter((b) => b.status === "Lidos").length
-      );
+      document.getElementById("statReadingBooks").textContent = String(allBooks.filter((b) => b.status === "Lendo").length);
+      document.getElementById("statFinishedBooks").textContent = String(allBooks.filter((b) => b.status === "Lidos").length);
 
       const totalMinutes = allSessions.reduce((acc, s) => acc + Number(s.durationMinutes || 0), 0);
       const totalPages = allSessions.reduce((acc, s) => acc + Math.max(0, Number(s.pagesRead || 0)), 0);
-
       document.getElementById("statTotalTime").textContent = `${Math.round(totalMinutes)} min`;
-      const pph = totalMinutes > 0 ? (totalPages / (totalMinutes / 60)).toFixed(1) : "0";
-      document.getElementById("statPagesPerHour").textContent = pph;
-      const avgSec = totalPages > 0 ? Math.round((totalMinutes * 60) / totalPages) : 0;
-      document.getElementById("statAvgPerPage").textContent = totalPages > 0 ? `${avgSec}s` : "—";
+      document.getElementById("statPagesPerHour").textContent = totalMinutes > 0 ? (totalPages / (totalMinutes / 60)).toFixed(1) : "0";
+      document.getElementById("statAvgPerPage").textContent = totalPages > 0 ? `${Math.round((totalMinutes * 60) / totalPages)}s` : "—";
+
+      const current = allBooks.find((b) => b.status === "Lendo") || allBooks[0];
+      const coverEl = document.getElementById("spotlightCover");
+      const titleEl = document.getElementById("spotlightTitle");
+      const authorEl = document.getElementById("spotlightAuthor");
+      if (current) {
+        titleEl.textContent = current.title;
+        authorEl.textContent = `${current.author} • ${current.status}`;
+        if (current.coverUrl) { coverEl.src = current.coverUrl; coverEl.classList.remove("hidden"); }
+        else coverEl.classList.add("hidden");
+      } else {
+        titleEl.textContent = "Nenhum livro em leitura";
+        authorEl.textContent = 'Marque um livro como "Lendo"';
+        coverEl.classList.add("hidden");
+      }
+      renderCalendar();
     }
 
     function renderSessions() {
-      if (!allSessions.length) {
-        sessionsList.innerHTML = `<p class="status">Nenhuma sessão registrada ainda.</p>`;
-        return;
-      }
+      if (!allSessions.length) { sessionsList.innerHTML = `<p class="status">Nenhuma sessão registrada ainda.</p>`; return; }
       const sorted = [...allSessions].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
       sessionsList.innerHTML = sorted.map((s) => `
         <article class="session-item">
           <span class="badge">${escapeHtml(s.date || "Sem data")}</span>
           <h3>${escapeHtml(s.bookTitle || "Livro")}</h3>
-          <div class="status" style="margin:0;">
-            Pág. ${Number(s.startPage || 0)} → ${Number(s.endPage || 0)} (${Number(s.pagesRead || 0)} pág.) • ${Number(s.durationMinutes || 0)} min
-          </div>
+          <div class="status" style="margin:0;">Pág. ${Number(s.startPage || 0)} → ${Number(s.endPage || 0)} (${Number(s.pagesRead || 0)} pág.) • ${Number(s.durationMinutes || 0)} min</div>
           ${s.review?.opinion ? `<div class="status" style="margin:0;"><strong>Impressão:</strong> ${escapeHtml(s.review.opinion)}</div>` : ""}
-          ${s.review?.quote ? `<div class="status" style="margin:0;">“${escapeHtml(s.review.quote)}”</div>` : ""}
         </article>
       `).join("");
     }
 
     function renderScrap() {
-      if (!allScrap.length) {
-        scrapGrid.innerHTML = `<p class="status">Nenhum registro no scrapbook ainda.</p>`;
-        return;
-      }
+      if (!allScrap.length) { scrapGrid.innerHTML = `<p class="status">Nenhum registro no scrapbook ainda.</p>`; return; }
       scrapGrid.innerHTML = allScrap.map((item) => `
         <article class="scrap-card" style="background:${escapeHtml(item.paperColor || "#FFFDF9")};">
           ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "Registro")}" />` : ""}
           ${item.bookTitle ? `<span class="badge">${escapeHtml(item.bookTitle)}</span>` : ""}
           <h3>${escapeHtml(item.title || "Sem título")}</h3>
-          <div class="status" style="margin:0; color: var(--text);">${escapeHtml(item.text || "")}</div>
-          <div class="row" style="margin-top:auto;">
-            <button class="danger" type="button" data-scrap-del="${item.id}">Excluir</button>
-          </div>
+          <div class="status" style="margin:0;color:var(--text);">${escapeHtml(item.text || "")}</div>
+          <div class="row" style="margin-top:auto;"><button class="danger" type="button" data-scrap-del="${item.id}">Excluir</button></div>
         </article>
       `).join("");
-
       scrapGrid.querySelectorAll("[data-scrap-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!currentUser) return;
-          if (!window.confirm("Excluir este registro do scrapbook?")) return;
-          try {
-            await deleteDoc(doc(db, "usuarios", currentUser.uid, "scrapbook", btn.dataset.scrapDel));
-            scrapStatus.textContent = "Registro removido.";
-          } catch (err) {
-            scrapStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
-          }
+          if (!currentUser || !window.confirm("Excluir este registro?")) return;
+          await deleteDoc(doc(db, "usuarios", currentUser.uid, "scrapbook", btn.dataset.scrapDel));
         });
       });
     }
@@ -930,94 +830,43 @@
       e.preventDefault();
       if (!currentUser) return;
       const selectedBook = allBooks.find((b) => b.id === scrapBookSelect.value);
-      const payload = {
+      await addDoc(collection(db, "usuarios", currentUser.uid, "scrapbook"), {
         title: document.getElementById("scrapTitleInput").value.trim(),
-        bookId: selectedBook ? selectedBook.id : null,
-        bookTitle: selectedBook ? selectedBook.title : "",
+        bookId: selectedBook?.id || null,
+        bookTitle: selectedBook?.title || "",
         paperColor: document.getElementById("scrapPaperSelect").value,
         imageUrl: document.getElementById("scrapImageInput").value.trim(),
         text: document.getElementById("scrapTextInput").value.trim(),
         criadoEm: serverTimestamp()
-      };
-      scrapStatus.textContent = "Salvando no scrapbook...";
-      try {
-        await addDoc(collection(db, "usuarios", currentUser.uid, "scrapbook"), payload);
-        scrapForm.reset();
-        scrapStatus.textContent = "Registro salvo no scrapbook.";
-      } catch (err) {
-        scrapStatus.textContent = `Erro ao salvar: ${err.code || err.message}`;
-      }
+      });
+      scrapForm.reset();
+      scrapStatus.textContent = "Registro salvo no scrapbook.";
     });
 
     function renderBooktalk() {
       let filtered = allPosts;
       if (btFilter === "Sem spoiler") filtered = allPosts.filter((p) => !p.hasSpoiler);
-      else if (btFilter === "Com spoiler") filtered = allPosts.filter((p) => Boolean(p.hasSpoiler));
-
-      if (!filtered.length) {
-        btFeed.innerHTML = `<p class="status">Nenhum post neste filtro ainda. Escreva sua primeira resenha acima!</p>`;
-        return;
-      }
-
-      const sorted = [...filtered].sort((a, b) => {
-        const ta = a.criadoEm?.seconds || 0;
-        const tb = b.criadoEm?.seconds || 0;
-        return tb - ta;
-      });
-
+      if (btFilter === "Com spoiler") filtered = allPosts.filter((p) => Boolean(p.hasSpoiler));
+      if (!filtered.length) { btFeed.innerHTML = `<p class="status">Nenhum post neste filtro ainda.</p>`; return; }
+      const sorted = [...filtered].sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
       btFeed.innerHTML = sorted.map((post) => {
-        const stars = "★".repeat(Math.max(1, Math.min(5, Number(post.rating || 5)))) +
-          "☆".repeat(Math.max(0, 5 - Math.max(1, Math.min(5, Number(post.rating || 5)))));
-        const spoilerLabel = post.spoilerWhere ? `Spoiler: ${escapeHtml(post.spoilerWhere)}` : "Contém spoiler";
-
+        const stars = "★".repeat(Number(post.rating || 5)) + "☆".repeat(Math.max(0, 5 - Number(post.rating || 5)));
         const bodyHtml = post.hasSpoiler
-          ? `
-            <div class="spoiler-box">
-              <div class="spoiler-blur" data-spoiler-text="${post.id}">${escapeHtml(post.text || "")}</div>
-              <div class="spoiler-overlay" data-spoiler-overlay="${post.id}">
-                <span class="badge badge-spoiler">${spoilerLabel}</span>
-                <button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button>
-              </div>
-            </div>
-          `
-          : `<div class="status" style="margin:0; color:var(--text); white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
-
-        return `
-          <article class="post-card">
-            <div class="row" style="margin-top:0; justify-content:space-between;">
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                ${post.bookTitle ? `<span class="badge">${escapeHtml(post.bookTitle)}</span>` : ""}
-                <span class="badge" style="color:var(--accent);">${stars}</span>
-                ${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}
-              </div>
-              <button class="danger" type="button" data-bt-del="${post.id}">Excluir</button>
-            </div>
-            <h3>${escapeHtml(post.title || "Sem título")}</h3>
-            ${bodyHtml}
-          </article>
-        `;
+          ? `<div class="spoiler-box"><div class="spoiler-blur" data-spoiler-text="${post.id}">${escapeHtml(post.text || "")}</div><div class="spoiler-overlay" data-spoiler-overlay="${post.id}"><span class="badge badge-spoiler">${escapeHtml(post.spoilerWhere ? `Spoiler: ${post.spoilerWhere}` : "Contém spoiler")}</span><button class="secondary" type="button" data-reveal-spoiler="${post.id}">Mostrar spoiler</button></div></div>`
+          : `<div class="status" style="margin:0;color:var(--text);white-space:pre-line;">${escapeHtml(post.text || "")}</div>`;
+        return `<article class="post-card"><div class="row" style="margin-top:0;justify-content:space-between;"><div style="display:flex;gap:6px;flex-wrap:wrap;">${post.bookTitle ? `<span class="badge">${escapeHtml(post.bookTitle)}</span>` : ""}<span class="badge" style="color:var(--accent);">${stars}</span>${post.hasSpoiler ? `<span class="badge badge-spoiler">Spoiler</span>` : ""}</div><button class="danger" type="button" data-bt-del="${post.id}">Excluir</button></div><h3>${escapeHtml(post.title || "Sem título")}</h3>${bodyHtml}</article>`;
       }).join("");
-
       btFeed.querySelectorAll("[data-reveal-spoiler]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.revealSpoiler;
-          const textEl = btFeed.querySelector(`[data-spoiler-text="${id}"]`);
-          const overlayEl = btFeed.querySelector(`[data-spoiler-overlay="${id}"]`);
-          if (textEl) textEl.classList.remove("spoiler-blur");
-          if (overlayEl) overlayEl.classList.add("hidden");
+          btFeed.querySelector(`[data-spoiler-text="${id}"]`)?.classList.remove("spoiler-blur");
+          btFeed.querySelector(`[data-spoiler-overlay="${id}"]`)?.classList.add("hidden");
         });
       });
-
       btFeed.querySelectorAll("[data-bt-del]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!currentUser) return;
-          if (!window.confirm("Excluir este post do Booktalk?")) return;
-          try {
-            await deleteDoc(doc(db, "usuarios", currentUser.uid, "booktalk", btn.dataset.btDel));
-            btStatus.textContent = "Post removido.";
-          } catch (err) {
-            btStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
-          }
+          if (!currentUser || !window.confirm("Excluir este post?")) return;
+          await deleteDoc(doc(db, "usuarios", currentUser.uid, "booktalk", btn.dataset.btDel));
         });
       });
     }
@@ -1026,87 +875,49 @@
       e.preventDefault();
       if (!currentUser) return;
       const selectedBook = allBooks.find((b) => b.id === btBookSelect.value);
-      const payload = {
-        bookId: selectedBook ? selectedBook.id : null,
-        bookTitle: selectedBook ? selectedBook.title : "",
+      await addDoc(collection(db, "usuarios", currentUser.uid, "booktalk"), {
+        bookId: selectedBook?.id || null,
+        bookTitle: selectedBook?.title || "",
         rating: Number(document.getElementById("btRatingSelect").value || 5),
         title: document.getElementById("btTitleInput").value.trim(),
         text: document.getElementById("btTextInput").value.trim(),
         hasSpoiler: Boolean(btSpoilerCheck.checked),
         spoilerWhere: btSpoilerCheck.checked ? document.getElementById("btSpoilerWhereInput").value.trim() : "",
         criadoEm: serverTimestamp()
-      };
-      btStatus.textContent = "Publicando no Booktalk...";
-      try {
-        await addDoc(collection(db, "usuarios", currentUser.uid, "booktalk"), payload);
-        btForm.reset();
-        btSpoilerWhereWrap.classList.add("hidden");
-        btStatus.textContent = "Post publicado no Booktalk!";
-      } catch (err) {
-        btStatus.textContent = `Erro ao publicar: ${err.code || err.message}`;
-      }
+      });
+      btForm.reset();
+      btSpoilerWhereWrap.classList.add("hidden");
+      btStatus.textContent = "Post publicado no Booktalk!";
     });
 
     async function importBookFromExplore(item, statusLabel) {
       if (!currentUser) return;
-      exploreStatus.textContent = `Adicionando "${item.title}"...`;
-      try {
-        await addDoc(collection(db, "usuarios", currentUser.uid, "livros"), {
-          title: item.title,
-          author: item.author,
-          status: statusLabel,
-          pagesTotal: item.pagesTotal || 0,
-          pagesRead: 0,
-          genre: item.genre || "",
-          coverUrl: item.coverUrl || "",
-          isbn: item.isbn || "",
-          year: item.year || null,
-          notes: item.year
-            ? `Importado de ${item.source || "catálogo"} (${item.year}).`
-            : `Importado de ${item.source || "catálogo"}.`,
-          origem: item.source || "openlibrary",
-          criadoEm: serverTimestamp(),
-          atualizadoEm: serverTimestamp()
-        });
-        exploreStatus.textContent = `"${item.title}" salvo em "${statusLabel}" na sua Biblioteca!`;
-      } catch (err) {
-        exploreStatus.textContent = `Erro ao importar: ${err.code || err.message}`;
-      }
+      await addDoc(collection(db, "usuarios", currentUser.uid, "livros"), {
+        title: item.title, author: item.author, status: statusLabel,
+        pagesTotal: item.pagesTotal || 0, pagesRead: 0, genre: item.genre || "",
+        coverUrl: item.coverUrl || "", isbn: item.isbn || "", year: item.year || null,
+        notes: `Importado de ${item.source || "catálogo"}.`, origem: item.source || "openlibrary",
+        criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp()
+      });
+      exploreStatus.textContent = `"${item.title}" salvo em "${statusLabel}"!`;
     }
 
     function renderExploreResults() {
-      if (!exploreResults.length) {
-        exploreGrid.innerHTML = `<p class="status">Nenhum resultado para exibir.</p>`;
-        return;
-      }
-      exploreGrid.innerHTML = exploreResults.map((item, idx) => {
-        const coverHtml = item.coverUrl
-          ? `<img src="${escapeHtml(item.coverUrl)}" alt="Capa de ${escapeHtml(item.title)}" />`
-          : `<span>Sem capa</span>`;
-        const badgeLabel = [item.year ? String(item.year) : "", item.source || "Open Library"]
-          .filter(Boolean)
-          .join(" • ");
-        return `
-          <article class="book-card">
-            <div class="cover-box">${coverHtml}</div>
-            <span class="badge">${escapeHtml(badgeLabel)}</span>
-            <h3>${escapeHtml(item.title)}</h3>
-            <div class="status" style="margin:0;">${escapeHtml(item.author)}</div>
-            <div class="status" style="margin:0;">${item.pagesTotal ? `${item.pagesTotal} pág.` : "Páginas não informadas"}${item.isbn ? ` • ISBN ${escapeHtml(item.isbn)}` : ""}</div>
-            <div class="row" style="margin-top:auto;">
-              <button class="primary" type="button" data-import-want="${idx}">Quero ler</button>
-              <button class="secondary" type="button" data-import-wish="${idx}">Lista de desejos</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      exploreGrid.querySelectorAll("[data-import-want]").forEach((btn) => {
-        btn.addEventListener("click", () => importBookFromExplore(exploreResults[Number(btn.dataset.importWant)], "Quero ler"));
-      });
-      exploreGrid.querySelectorAll("[data-import-wish]").forEach((btn) => {
-        btn.addEventListener("click", () => importBookFromExplore(exploreResults[Number(btn.dataset.importWish)], "Lista de desejos"));
-      });
+      if (!exploreResults.length) { exploreGrid.innerHTML = `<p class="status">Nenhum resultado.</p>`; return; }
+      exploreGrid.innerHTML = exploreResults.map((item, idx) => `
+        <article class="book-card">
+          <div class="cover-box">${item.coverUrl ? `<img src="${escapeHtml(item.coverUrl)}" alt="${escapeHtml(item.title)}" />` : `<span>Sem capa</span>`}</div>
+          <span class="badge">${escapeHtml([item.year || "", item.source || "Open Library"].filter(Boolean).join(" • "))}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <div class="status" style="margin:0;">${escapeHtml(item.author)}</div>
+          <div class="row" style="margin-top:auto;">
+            <button class="primary" type="button" data-import-want="${idx}">Quero ler</button>
+            <button class="secondary" type="button" data-import-wish="${idx}">Lista de desejos</button>
+          </div>
+        </article>
+      `).join("");
+      exploreGrid.querySelectorAll("[data-import-want]").forEach((btn) => btn.addEventListener("click", () => importBookFromExplore(exploreResults[Number(btn.dataset.importWant)], "Quero ler")));
+      exploreGrid.querySelectorAll("[data-import-wish]").forEach((btn) => btn.addEventListener("click", () => importBookFromExplore(exploreResults[Number(btn.dataset.importWish)], "Lista de desejos")));
     }
 
     exploreForm.addEventListener("submit", async (e) => {
@@ -1115,11 +926,8 @@
       const mode = document.getElementById("exploreModeSelect").value;
       const preferPt = document.getElementById("exploreLangSelect").value === "por";
       if (!rawQuery) return;
-
-      exploreStatus.textContent = "Consultando a Open Library...";
-      exploreGrid.innerHTML = "";
+      exploreStatus.textContent = "Buscando...";
       exploreResults = [];
-
       const cleanIsbn = rawQuery.replaceAll("-", "").replaceAll(" ", "");
       const params = new URLSearchParams({ limit: "12" });
       if (mode === "title") params.set("title", rawQuery);
@@ -1128,332 +936,102 @@
       else params.set("q", rawQuery);
       if (preferPt) params.set("language", "por");
 
-      try {
-        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const docs = Array.isArray(data.docs) ? data.docs : [];
-
-        if (!docs.length) {
-          exploreStatus.textContent = "Sem resultado na Open Library. Tentando Google Books...";
-          const gbQuery = mode === "isbn" ? `isbn:${cleanIsbn}` : rawQuery;
-          const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=12${preferPt ? "&langRestrict=pt" : ""}`;
-          const gbRes = await fetch(gbUrl);
-          if (gbRes.ok) {
-            const gbData = await gbRes.json();
-            const items = Array.isArray(gbData.items) ? gbData.items : [];
-            exploreResults = items.map((it) => {
-              const v = it.volumeInfo || {};
-              const ids = v.industryIdentifiers || [];
-              const isbn = ids[0]?.identifier || "";
-              const thumb = v.imageLinks?.thumbnail || "";
-              return {
-                title: v.title || "Sem título",
-                author: Array.isArray(v.authors) ? v.authors.join(", ") : "Autor desconhecido",
-                year: v.publishedDate ? v.publishedDate.slice(0, 4) : null,
-                pagesTotal: Number(v.pageCount || 0),
-                isbn,
-                genre: Array.isArray(v.categories) ? v.categories[0] : "",
-                coverUrl: thumb.replace(/^http:\/\//i, "https://"),
-                source: "Google Books"
-              };
-            });
-            exploreStatus.textContent = exploreResults.length
-              ? `${exploreResults.length} resultado(s) via Google Books.`
-              : "Nenhum livro encontrado. Tente mudar o idioma para 'Qualquer idioma'.";
-            renderExploreResults();
-            return;
-          }
-        }
-
-        exploreResults = docs.map((d) => {
-          const isbn = Array.isArray(d.isbn) && d.isbn.length ? d.isbn[0] : "";
-          const coverUrl = d.cover_i
-            ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`
-            : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : "");
-          return {
-            title: d.title || "Sem título",
-            author: Array.isArray(d.author_name) && d.author_name.length ? d.author_name.join(", ") : "Autor desconhecido",
-            year: d.first_publish_year || null,
-            pagesTotal: Number(d.number_of_pages_median || 0),
-            isbn,
-            genre: Array.isArray(d.subject) && d.subject.length ? d.subject[0] : "",
-            coverUrl,
-            source: "Open Library"
-          };
+      const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+      const data = await res.json();
+      const docs = Array.isArray(data.docs) ? data.docs : [];
+      if (!docs.length) {
+        const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(mode === "isbn" ? `isbn:${cleanIsbn}` : rawQuery)}&maxResults=12${preferPt ? "&langRestrict=pt" : ""}`;
+        const gbData = await (await fetch(gbUrl)).json();
+        exploreResults = (gbData.items || []).map((it) => {
+          const v = it.volumeInfo || {};
+          const thumb = v.imageLinks?.thumbnail || "";
+          return { title: v.title || "Sem título", author: (v.authors || ["Autor desconhecido"]).join(", "), year: v.publishedDate?.slice(0, 4) || null, pagesTotal: Number(v.pageCount || 0), isbn: v.industryIdentifiers?.[0]?.identifier || "", genre: v.categories?.[0] || "", coverUrl: thumb.replace(/^http:\/\//i, "https://"), source: "Google Books" };
         });
-
-        exploreStatus.textContent = `${exploreResults.length} resultado(s) encontrado(s).`;
-        renderExploreResults();
-      } catch (err) {
-        exploreStatus.textContent = `Falha na busca: ${err.message || err}`;
+      } else {
+        exploreResults = docs.map((d) => {
+          const isbn = d.isbn?.[0] || "";
+          return { title: d.title || "Sem título", author: (d.author_name || ["Autor desconhecido"]).join(", "), year: d.first_publish_year || null, pagesTotal: Number(d.number_of_pages_median || 0), isbn, genre: d.subject?.[0] || "", coverUrl: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : (isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : ""), source: "Open Library" };
+        });
       }
+      exploreStatus.textContent = `${exploreResults.length} resultado(s).`;
+      renderExploreResults();
     });
 
-    function resetBookForm() {
-      bookForm.reset();
-      bookIdInput.value = "";
-      bookFormTitle.textContent = "Adicionar livro à biblioteca";
-      cancelEditBtn.classList.add("hidden");
-    }
-
+    function resetBookForm() { bookForm.reset(); bookIdInput.value = ""; bookFormTitle.textContent = "Adicionar livro à biblioteca"; cancelEditBtn.classList.add("hidden"); }
     cancelEditBtn.addEventListener("click", resetBookForm);
 
     function renderBooks() {
-      const filtered = currentFilter === "Todos"
-        ? allBooks
-        : allBooks.filter((b) => b.status === currentFilter);
-
-      if (!filtered.length) {
-        booksGrid.innerHTML = `<p class="status">Nenhum livro neste filtro ainda.</p>`;
-        return;
-      }
-
+      const filtered = currentFilter === "Todos" ? allBooks : allBooks.filter((b) => b.status === currentFilter);
+      if (!filtered.length) { booksGrid.innerHTML = `<p class="status">Nenhum livro neste filtro ainda.</p>`; return; }
       booksGrid.innerHTML = filtered.map((book) => {
         const total = Number(book.pagesTotal || 0);
         const read = Math.min(Number(book.pagesRead || 0), total > 0 ? total : Number(book.pagesRead || 0));
         const pct = total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0;
-        const coverHtml = book.coverUrl
-          ? `<img src="${escapeHtml(book.coverUrl)}" alt="Capa de ${escapeHtml(book.title)}" />`
-          : `<span>Sem capa</span>`;
-
-        return `
-          <article class="book-card">
-            <div class="cover-box">${coverHtml}</div>
-            <span class="badge">${escapeHtml(book.status || "Quero ler")}</span>
-            <h3>${escapeHtml(book.title)}</h3>
-            <div class="status" style="margin:0;">${escapeHtml(book.author)}</div>
-            <div class="status" style="margin:0;">${read} / ${total || "?"} pág. (${pct}%)</div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
-            <div class="row" style="margin-top:auto;">
-              <button class="secondary" type="button" data-edit="${book.id}">Editar</button>
-              <button class="danger" type="button" data-delete="${book.id}">Excluir</button>
-            </div>
-          </article>
-        `;
+        return `<article class="book-card"><div class="cover-box">${book.coverUrl ? `<img src="${escapeHtml(book.coverUrl)}" alt="${escapeHtml(book.title)}" />` : `<span>Sem capa</span>`}</div><span class="badge">${escapeHtml(book.status || "Quero ler")}</span><h3>${escapeHtml(book.title)}</h3><div class="status" style="margin:0;">${escapeHtml(book.author)}</div><div class="status" style="margin:0;">${read} / ${total || "?"} pág. (${pct}%)</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="row" style="margin-top:auto;"><button class="secondary" type="button" data-edit="${book.id}">Editar</button><button class="danger" type="button" data-delete="${book.id}">Excluir</button></div></article>`;
       }).join("");
-
-      booksGrid.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const book = allBooks.find((b) => b.id === btn.dataset.edit);
-          if (!book) return;
-          bookIdInput.value = book.id;
-          document.getElementById("titleInput").value = book.title || "";
-          document.getElementById("authorInput").value = book.author || "";
-          document.getElementById("statusInput").value = book.status || "Quero ler";
-          document.getElementById("pagesTotalInput").value = book.pagesTotal ?? 0;
-          document.getElementById("pagesReadInput").value = book.pagesRead ?? 0;
-          document.getElementById("genreInput").value = book.genre || "";
-          document.getElementById("coverUrlInput").value = book.coverUrl || "";
-          document.getElementById("notesInput").value = book.notes || "";
-          bookFormTitle.textContent = "Editar livro";
-          cancelEditBtn.classList.remove("hidden");
-          bookForm.scrollIntoView({ behavior: "smooth" });
-        });
-      });
-
-      booksGrid.querySelectorAll("[data-delete]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!currentUser) return;
-          if (!window.confirm("Remover este livro da sua biblioteca?")) return;
-          try {
-            await deleteDoc(doc(db, "usuarios", currentUser.uid, "livros", btn.dataset.delete));
-            bookStatus.textContent = "Livro removido.";
-          } catch (err) {
-            bookStatus.textContent = `Erro ao excluir: ${err.code || err.message}`;
-          }
-        });
-      });
+      booksGrid.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
+        const b = allBooks.find((x) => x.id === btn.dataset.edit); if (!b) return;
+        bookIdInput.value = b.id; titleInput.value = b.title || ""; authorInput.value = b.author || "";
+        statusInput.value = b.status || "Quero ler"; pagesTotalInput.value = b.pagesTotal ?? 0; pagesReadInput.value = b.pagesRead ?? 0;
+        genreInput.value = b.genre || ""; coverUrlInput.value = b.coverUrl || ""; notesInput.value = b.notes || "";
+        bookFormTitle.textContent = "Editar livro"; cancelEditBtn.classList.remove("hidden");
+      }));
+      booksGrid.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!currentUser || !window.confirm("Remover este livro?")) return;
+        await deleteDoc(doc(db, "usuarios", currentUser.uid, "livros", btn.dataset.delete));
+      }));
     }
 
     bookForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
+      e.preventDefault(); if (!currentUser) return;
       const payload = {
-        title: document.getElementById("titleInput").value.trim(),
-        author: document.getElementById("authorInput").value.trim(),
-        status: document.getElementById("statusInput").value,
-        pagesTotal: Math.max(0, Number(document.getElementById("pagesTotalInput").value || 0)),
-        pagesRead: Math.max(0, Number(document.getElementById("pagesReadInput").value || 0)),
-        genre: document.getElementById("genreInput").value.trim(),
-        coverUrl: document.getElementById("coverUrlInput").value.trim(),
-        notes: document.getElementById("notesInput").value.trim(),
-        atualizadoEm: serverTimestamp()
+        title: titleInput.value.trim(), author: authorInput.value.trim(), status: statusInput.value,
+        pagesTotal: Math.max(0, Number(pagesTotalInput.value || 0)), pagesRead: Math.max(0, Number(pagesReadInput.value || 0)),
+        genre: genreInput.value.trim(), coverUrl: coverUrlInput.value.trim(), notes: notesInput.value.trim(), atualizadoEm: serverTimestamp()
       };
-
-      const editingId = bookIdInput.value;
-      bookStatus.textContent = "Salvando na nuvem...";
-
-      try {
-        const colRef = collection(db, "usuarios", currentUser.uid, "livros");
-        if (editingId) {
-          await updateDoc(doc(colRef, editingId), payload);
-          bookStatus.textContent = "Livro atualizado.";
-        } else {
-          await addDoc(colRef, { ...payload, criadoEm: serverTimestamp() });
-          bookStatus.textContent = "Livro adicionado à biblioteca.";
-        }
-        resetBookForm();
-      } catch (err) {
-        bookStatus.textContent = `Erro ao salvar: ${err.code || err.message}`;
-      }
+      const colRef = collection(db, "usuarios", currentUser.uid, "livros");
+      if (bookIdInput.value) await updateDoc(doc(colRef, bookIdInput.value), payload);
+      else await addDoc(colRef, { ...payload, criadoEm: serverTimestamp() });
+      resetBookForm(); bookStatus.textContent = "Salvo na estante.";
     });
 
     document.getElementById("sessionForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const bookId = sessionBookSelect.value;
-      const book = allBooks.find((b) => b.id === bookId);
-      if (!book) {
-        sessionStatus.textContent = "Selecione um livro cadastrado antes de salvar.";
-        return;
-      }
-
-      const startPage = Math.max(0, Number(document.getElementById("startPageInput").value || 0));
-      const endPage = Math.max(startPage, Number(document.getElementById("endPageInput").value || 0));
-      const pagesRead = endPage - startPage;
-      const durationMinutes = Math.max(0, Number(document.getElementById("durationMinutesInput").value || 0));
-      const date = sessionDateInput.value;
-      const goalMinutes = Math.max(1, Number(goalMinutesInput.value || 20));
-
-      const review = {
-        opinion: document.getElementById("reviewOpinionInput").value.trim(),
-        highlight: document.getElementById("reviewHighlightInput").value.trim(),
-        reaction: document.getElementById("reviewReactionInput").value.trim(),
-        quote: document.getElementById("reviewQuoteInput").value.trim(),
-        note: document.getElementById("reviewNoteInput").value.trim()
-      };
-
-      sessionStatus.textContent = "Salvando sessão...";
-      try {
-        await addDoc(collection(db, "usuarios", currentUser.uid, "sessoes"), {
-          bookId,
-          bookTitle: book.title,
-          date,
-          startPage,
-          endPage,
-          pagesRead,
-          durationMinutes,
-          goalMinutes,
-          goalReached: durationMinutes >= goalMinutes,
-          review,
-          criadoEm: serverTimestamp()
-        });
-
-        const bookUpdates = {
-          pagesRead: book.pagesTotal > 0 ? Math.min(Number(book.pagesTotal), endPage) : endPage,
-          atualizadoEm: serverTimestamp()
-        };
-        if (book.pagesTotal > 0 && endPage >= Number(book.pagesTotal)) {
-          bookUpdates.status = "Lidos";
-        }
-        await updateDoc(doc(db, "usuarios", currentUser.uid, "livros", bookId), bookUpdates);
-
-        ["reviewOpinionInput", "reviewHighlightInput", "reviewReactionInput", "reviewQuoteInput", "reviewNoteInput"]
-          .forEach((id) => { document.getElementById(id).value = ""; });
-        sessionStatus.textContent = "Sessão salva e progresso do livro atualizado.";
-      } catch (err) {
-        sessionStatus.textContent = `Erro ao salvar sessão: ${err.code || err.message}`;
-      }
+      e.preventDefault(); if (!currentUser) return;
+      const book = allBooks.find((b) => b.id === sessionBookSelect.value); if (!book) return;
+      const startPage = Math.max(0, Number(startPageInput.value || 0));
+      const endPage = Math.max(startPage, Number(endPageInput.value || 0));
+      const durationMinutes = Math.max(0, Number(durationMinutesInput.value || 0));
+      await addDoc(collection(db, "usuarios", currentUser.uid, "sessoes"), {
+        bookId: book.id, bookTitle: book.title, date: sessionDateInput.value,
+        startPage, endPage, pagesRead: endPage - startPage, durationMinutes,
+        review: { opinion: reviewOpinionInput.value.trim(), highlight: reviewHighlightInput.value.trim(), reaction: reviewReactionInput.value.trim(), quote: reviewQuoteInput.value.trim(), note: reviewNoteInput.value.trim() },
+        criadoEm: serverTimestamp()
+      });
+      await updateDoc(doc(db, "usuarios", currentUser.uid, "livros", book.id), { pagesRead: book.pagesTotal > 0 ? Math.min(Number(book.pagesTotal), endPage) : endPage, atualizadoEm: serverTimestamp() });
+      sessionStatus.textContent = "Sessão salva.";
     });
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      authStatus.textContent = "Autenticando...";
-      try {
-        await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-      } catch (err) {
-        authStatus.textContent = `Erro ao entrar: ${err.code || err.message}`;
-      }
-    });
-
-    document.getElementById("registerBtn").addEventListener("click", async () => {
-      authStatus.textContent = "Criando conta...";
-      try {
-        await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-      } catch (err) {
-        authStatus.textContent = `Erro ao criar conta: ${err.code || err.message}`;
-      }
-    });
-
+    document.getElementById("loginBtn").addEventListener("click", () => signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value).catch((e) => { authStatus.textContent = e.message; }));
+    document.getElementById("registerBtn").addEventListener("click", () => createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value).catch((e) => { authStatus.textContent = e.message; }));
     logoutBtn.addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async (user) => {
-      if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
-      if (unsubscribeSessions) { unsubscribeSessions(); unsubscribeSessions = null; }
-      if (unsubscribeScrap) { unsubscribeScrap(); unsubscribeScrap = null; }
-      if (unsubscribeBooktalk) { unsubscribeBooktalk(); unsubscribeBooktalk = null; }
-      allBooks = [];
-      allSessions = [];
-      allScrap = [];
-      allPosts = [];
-      currentUser = user;
-
-      if (!user) {
-        authCard.classList.remove("hidden");
-        appViews.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-        return;
-      }
-
-      authCard.classList.add("hidden");
-      appViews.classList.remove("hidden");
-      logoutBtn.classList.remove("hidden");
+      [unsubBooks, unsubSessions, unsubScrap, unsubBooktalk].forEach((fn) => fn && fn());
+      allBooks = []; allSessions = []; allScrap = []; allPosts = []; currentUser = user;
+      if (!user) { authCard.classList.remove("hidden"); appViews.classList.add("hidden"); logoutBtn.classList.add("hidden"); return; }
+      authCard.classList.add("hidden"); appViews.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       userBadge.textContent = `Sessão ativa: ${user.email}`;
+      loadWeather();
 
       const userRef = doc(db, "usuarios", user.uid, "perfil", "principal");
-      try {
-        const snap = await getDoc(userRef);
-        if (!snap.exists()) {
-          await setDoc(userRef, {
-            email: user.email,
-            criadoEm: serverTimestamp(),
-            metaDiariaMinutos: 20
-          });
-        }
-        docCheck.textContent = "Conexão ao Firestore confirmada em usuarios/{uid}/perfil/principal.";
-      } catch (err) {
-        docCheck.textContent = `Erro nas regras/conexão: ${err.code || err.message}`;
-      }
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) await setDoc(userRef, { email: user.email, criadoEm: serverTimestamp(), metaDiariaMinutos: 20 });
+      docCheck.textContent = "Conexão ao Firestore confirmada.";
 
-      unsubscribeBooks = onSnapshot(
-        collection(db, "usuarios", user.uid, "livros"),
-        (snapshot) => {
-          allBooks = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          syncBookSelects();
-          updateHomeStats();
-          renderBooks();
-        },
-        (err) => { bookStatus.textContent = `Erro ao carregar estante: ${err.code || err.message}`; }
-      );
-
-      unsubscribeSessions = onSnapshot(
-        collection(db, "usuarios", user.uid, "sessoes"),
-        (snapshot) => {
-          allSessions = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          updateHomeStats();
-          renderSessions();
-        },
-        (err) => { sessionStatus.textContent = `Erro ao carregar sessões: ${err.code || err.message}`; }
-      );
-
-      unsubscribeScrap = onSnapshot(
-        collection(db, "usuarios", user.uid, "scrapbook"),
-        (snapshot) => {
-          allScrap = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderScrap();
-        },
-        (err) => { scrapStatus.textContent = `Erro ao carregar scrapbook: ${err.code || err.message}`; }
-      );
-
-      unsubscribeBooktalk = onSnapshot(
-        collection(db, "usuarios", user.uid, "booktalk"),
-        (snapshot) => {
-          allPosts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderBooktalk();
-        },
-        (err) => { btStatus.textContent = `Erro ao carregar Booktalk: ${err.code || err.message}`; }
-      );
+      unsubBooks = onSnapshot(collection(db, "usuarios", user.uid, "livros"), (s) => { allBooks = s.docs.map((d) => ({ id: d.id, ...d.data() })); syncBookSelects(); updateHomeStats(); renderBooks(); });
+      unsubSessions = onSnapshot(collection(db, "usuarios", user.uid, "sessoes"), (s) => { allSessions = s.docs.map((d) => ({ id: d.id, ...d.data() })); updateHomeStats(); renderSessions(); });
+      unsubScrap = onSnapshot(collection(db, "usuarios", user.uid, "scrapbook"), (s) => { allScrap = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderScrap(); });
+      unsubBooktalk = onSnapshot(collection(db, "usuarios", user.uid, "booktalk"), (s) => { allPosts = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderBooktalk(); });
     });
   </script>
 </body>
